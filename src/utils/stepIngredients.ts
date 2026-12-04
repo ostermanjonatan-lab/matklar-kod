@@ -137,6 +137,45 @@ export interface IngredientMention {
  * (e.g. "löken" with both "gul lök" and "rödlök").
  */
 export function findIngredientMentions(text: string, ingredients: Ingredient[]): IngredientMention[] {
+  return findInStep(text, ingredients).mentions;
+}
+
+/**
+ * The same for all steps of a recipe. A step that does not tell which of two alike ingredients
+ * it means ("Tillsätt soja", with soja in both the sauce and the dressing) is read with the steps
+ * around it: the part of the recipe the step before or after works on, otherwise the first one in the list not used yet.
+ */
+export function findStepsMentions(texts: string[], ingredients: Ingredient[]): IngredientMention[][] {
+  const steps = texts.map((t) => findInStep(t, ingredients));
+  const sectionOf = (idx: number) => (ingredients[idx].section || '').trim().toLowerCase();
+  const nameOf = (idx: number) => (ingredients[idx].name || '').trim().toLowerCase();
+  // Several ingredients for one word that are really one thing listed twice
+  const isAlike = (indexes: number[]) =>
+    indexes.length > 1 &&
+    (new Set(indexes.map(sectionOf)).size === indexes.length || new Set(indexes.map(nameOf)).size === 1);
+
+  const used = new Set<number>();
+  steps.forEach((step, i) => {
+    for (const m of step.mentions) {
+      if (isAlike(m.ingredients)) {
+        const near = [steps[i - 1]?.section, steps[i + 1]?.section].find(
+          (sec) => sec && m.ingredients.some((idx) => sectionOf(idx) === sec),
+        );
+        if (near) {
+          m.ingredients = m.ingredients.filter((idx) => sectionOf(idx) === near);
+        } else {
+          // Recipes list ingredients in the order they are used: the first one not used yet
+          const unused = m.ingredients.filter((idx) => !used.has(idx));
+          if (unused.length > 0) m.ingredients = [Math.min(...unused)];
+        }
+      }
+      m.ingredients.forEach((idx) => used.add(idx));
+    }
+  });
+  return steps.map((s) => s.mentions);
+}
+
+function findInStep(text: string, ingredients: Ingredient[]): { mentions: IngredientMention[]; section: string | null } {
   const lower = text.toLowerCase();
   const matches: { idx: number; start: number; end: number; wordEnd: number }[] = [];
 
@@ -195,10 +234,14 @@ export function findIngredientMentions(text: string, ingredients: Ingredient[]):
  * the chili mayonnaise), the step tells which: by naming the part ("såsen") or by the other
  * ingredients it uses, which belong to only one part. Kept as it is when the step does not say.
  */
-function narrowBySection(text: string, mentions: IngredientMention[], ingredients: Ingredient[]): IngredientMention[] {
+function narrowBySection(
+  text: string,
+  mentions: IngredientMention[],
+  ingredients: Ingredient[],
+): { mentions: IngredientMention[]; section: string | null } {
   const sectionOf = (idx: number) => (ingredients[idx].section || '').trim().toLowerCase();
   const sections = [...new Set(ingredients.map((_, i) => sectionOf(i)).filter(Boolean))];
-  if (sections.length < 2) return mentions;
+  if (sections.length < 2) return { mentions, section: null };
 
   const votes = new Map<string, number>();
   const vote = (section: string, weight: number) => votes.set(section, (votes.get(section) || 0) + weight);
@@ -222,14 +265,14 @@ function narrowBySection(text: string, mentions: IngredientMention[], ingredient
   }
 
   const ranked = [...votes.entries()].sort((a, b) => b[1] - a[1]);
-  if (ranked.length === 0 || (ranked.length > 1 && ranked[0][1] === ranked[1][1])) return mentions;
+  if (ranked.length === 0 || (ranked.length > 1 && ranked[0][1] === ranked[1][1])) return { mentions, section: null };
   const winner = ranked[0][0];
   for (const m of mentions) {
     if (new Set(m.ingredients.map(sectionOf)).size < 2) continue;
     const keep = m.ingredients.filter((idx) => sectionOf(idx) === winner);
     if (keep.length > 0) m.ingredients = keep;
   }
-  return mentions;
+  return { mentions, section: winner };
 }
 
 /** The same ingredient written twice (once for the salsa, once for the guacamole) counts once. */

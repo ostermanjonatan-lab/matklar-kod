@@ -40,7 +40,7 @@ import {
 import { PortionScaler } from './PortionScaler';
 import { coverFocusStyle } from '../../utils/coverFocus';
 import { NutritionPanel } from './NutritionPanel';
-import { findIngredientMentions, type IngredientMention } from '../../utils/stepIngredients';
+import { findStepsMentions, type IngredientMention } from '../../utils/stepIngredients';
 import { EditRecipeModal } from './EditRecipeModal';
 import { useModalBackHandler } from '../../hooks/useModalBackHandler';
 import { PantryChoiceDialog, needsAddChoice } from './PantryChoiceDialog';
@@ -434,11 +434,12 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
     const hasAmount = (idx: number) =>
       typeof shownRecipe.ingredients[idx].amount === 'number' && shownRecipe.ingredients[idx].amount! > 0;
     const result: Record<number, IngredientMention[]> = {};
-    for (const inst of recipe.instructions) {
-      result[inst.stepNumber] = findIngredientMentions(inst.text, shownRecipe.ingredients)
+    const found = findStepsMentions(recipe.instructions.map((inst) => inst.text), shownRecipe.ingredients);
+    recipe.instructions.forEach((inst, i) => {
+      result[inst.stepNumber] = found[i]
         .map((m) => ({ ...m, ingredients: m.ingredients.filter(hasAmount) }))
         .filter((m) => m.ingredients.length > 0);
-    }
+    });
     return result;
   }, [recipe.instructions, shownRecipe.ingredients]);
   // "400 g", or "80 g pecorino romano · 50 g parmesan" when the word fits several ingredients
