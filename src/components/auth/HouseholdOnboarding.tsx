@@ -199,7 +199,6 @@ export const HouseholdOnboarding: React.FC<HouseholdOnboardingProps> = ({
                 />
                 <span className="text-sm text-stone-800">
                   Lägg in {INITIAL_RECIPES.length} recept att börja med
-                  <span className="block text-xs text-stone-500 mt-0.5">De går att ändra eller ta bort.</span>
                 </span>
               </label>
 

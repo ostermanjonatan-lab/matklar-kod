@@ -518,7 +518,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
             {/* LINK */}
             {activeImportMode === 'url' && (
               <form id="url-form" onSubmit={handleFetchUrlRecipe} className="space-y-3">
-                <p className="text-stone-600">Adressen till receptet.</p>
                 <input
                   type="url"
                   inputMode="url"
@@ -571,7 +570,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
             {/* PASTE */}
             {activeImportMode === 'paste' && (
               <div className="space-y-3">
-                <p className="text-stone-600">Text från en webbsida, ett mejl eller en anteckning.</p>
                 <div className="flex items-center justify-between">
                   <button type="button" onClick={pasteTextFromClipboard} className={clipboardButton}>
                     <ClipboardPaste className="w-4 h-4" />

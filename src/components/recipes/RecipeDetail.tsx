@@ -1068,7 +1068,7 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
               {recipe.notes ? (
                 <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-line">{recipe.notes}</p>
               ) : (
-                <p className="text-sm text-stone-400">Inga anteckningar. De syns för hela hushållet.</p>
+                <p className="text-sm text-stone-400">Inga anteckningar.</p>
               )}
             </div>
           )}

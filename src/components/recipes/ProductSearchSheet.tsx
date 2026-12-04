@@ -134,7 +134,7 @@ export const ProductSearchSheet: React.FC<ProductSearchSheetProps> = ({ ingredie
                 </ul>
               )}
             </div>
-            <p className="px-5 pt-2 text-xs text-stone-500">Varor och värden från Open Food Facts, där vem som helst kan lägga in varor. Jämför gärna med förpackningen.</p>
+            <p className="px-5 pt-2 text-xs text-stone-500">Från Open Food Facts, där vem som helst kan lägga in varor.</p>
           </>
         )}
       </div>

@@ -934,7 +934,7 @@ export const ShoppingListView: React.FC = () => {
                           type="text"
                           value={manualComment}
                           onChange={(e) => setManualComment(e.target.value)}
-                          placeholder="T.ex. Gärna ekologisk, Zoégas..."
+                          placeholder="T.ex. gärna ekologisk"
                           className="w-full h-10 bg-white border border-[#EBE7DF] rounded-xl px-3 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235]"
                         />
                       </div>
@@ -1185,16 +1185,13 @@ export const ShoppingListView: React.FC = () => {
               <h3 className="font-serif font-bold text-base text-stone-900">
                 Kommentar för {capitalizeFirst(editingItem.name)}
               </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
-                Lägg till märke, sort eller annan notering till varan.
-              </p>
             </div>
 
             <input
               type="text"
               value={editingCommentText}
               onChange={(e) => setEditingCommentText(e.target.value)}
-              placeholder="T.ex. Ekologisk, Gärna Arla, Ta 2 paket..."
+              placeholder="T.ex. ekologisk, gärna Arla, 2 paket"
               className="w-full h-11 bg-[#FCFAF5] border border-[#EBE7DF] rounded-2xl px-3.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235]"
             />
 

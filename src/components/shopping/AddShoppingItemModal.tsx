@@ -238,7 +238,7 @@ export const AddShoppingItemModal: React.FC<AddShoppingItemModalProps> = ({ onCl
                     type="text"
                     value={manualComment}
                     onChange={(e) => setManualComment(e.target.value)}
-                    placeholder="T.ex. Ekologisk, Zoégas Skånerost..."
+                    placeholder="T.ex. ekologisk, Zoégas Skånerost"
                     className="w-full h-10 bg-white border border-[#EBE7DF] rounded-xl px-3 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235] placeholder:text-stone-400"
                   />
                 </div>

@@ -249,7 +249,6 @@ export const StatsView: React.FC<StatsViewProps> = ({ today, recipes, getMealPla
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-stone-500">Varje middag räknas en gång, efter det första som stämmer: fisk, kyckling, kött eller vegetariskt.</p>
           </section>
           </>
           )}

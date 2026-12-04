@@ -89,7 +89,7 @@ export const SwapIngredientSheet: React.FC<{
           <form onSubmit={save} className="space-y-4">
             <div>
               <h3 className="font-serif font-bold text-lg text-stone-900">Byt ut {originalName.toLowerCase()}</h3>
-              <p className="text-xs text-stone-500 mt-1">Receptet ändras inte. Bytet gäller på den här telefonen tills du ångrar det.</p>
+              <p className="text-xs text-stone-500 mt-1">Gäller bara på den här telefonen. Receptet ändras inte.</p>
             </div>
 
             <label className="block">

@@ -179,9 +179,6 @@ alter publication supabase_realtime add table shopping_items;
               )}
             </div>
 
-            <p className="text-stone-500 leading-relaxed text-xs">
-              Appen stöder både blixtsnabb lokal realtidssynk mellan enheter och central molnsynk.
-            </p>
           </div>
 
           {/* Cloud Database Connection Form */}

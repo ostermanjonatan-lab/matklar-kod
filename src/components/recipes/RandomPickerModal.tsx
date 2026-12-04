@@ -46,7 +46,6 @@ interface RandomPickerModalProps {
 interface CategoryOption {
   id: string;
   title: string;
-  subtitle: string;
   icon: React.ReactNode;
 }
 
@@ -70,37 +69,31 @@ const CATEGORY_OPTIONS: CategoryOption[] = [
   {
     id: 'Middag',
     title: 'Varmrätt',
-    subtitle: 'Pasta, ris, kött, fisk & vegetariskt',
     icon: <UtensilsCrossed className="w-5 h-5 text-[#284235]" />,
   },
   {
     id: 'Förrätt',
     title: 'Förrätt',
-    subtitle: 'Smårätter, soppor & plockmat',
     icon: <Salad className="w-5 h-5 text-amber-800" />,
   },
   {
     id: 'Efterrätt',
     title: 'Efterrätt',
-    subtitle: 'Bakverk, pajer, tårtor & desserter',
     icon: <CakeSlice className="w-5 h-5 text-rose-800" />,
   },
   {
     id: 'Såser',
     title: 'Såser',
-    subtitle: 'Kalla & varma såser, röror & dressingar',
     icon: <CookingPot className="w-5 h-5 text-amber-900" />,
   },
   {
     id: 'Dryck',
     title: 'Dryck',
-    subtitle: 'Smoothies, drinkar & måltidsdryck',
     icon: <CupSoda className="w-5 h-5 text-blue-800" />,
   },
   {
     id: 'Alla',
     title: 'Alla kategorier',
-    subtitle: 'Överraska mig med vad som helst',
     icon: <Shuffle className="w-5 h-5 text-stone-700" />,
   },
 ];
@@ -425,9 +418,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
                             {count} st
                           </span>
                         </div>
-                        <span className="text-[11px] text-stone-500 block mt-0.5">
-                          {opt.subtitle}
-                        </span>
                       </div>
                     </div>
 

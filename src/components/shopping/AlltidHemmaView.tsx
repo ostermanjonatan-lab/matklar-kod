@@ -342,7 +342,7 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
               className="w-4 h-4 text-[#284235] rounded border-stone-300 focus:ring-[#284235] accent-[#284235]"
             />
             <label htmlFor="new-out-of-stock" className="text-xs font-semibold text-stone-800 cursor-pointer select-none flex-1">
-              Är redan slut hemma (lägg till direkt på inköpslistan)
+              Slut nu, lägg på inköpslistan
             </label>
           </div>
 
@@ -383,7 +383,7 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
                     type="text"
                     value={manualComment}
                     onChange={(e) => setManualComment(e.target.value)}
-                    placeholder="T.ex. Gärna ekologisk, Zoégas..."
+                    placeholder="T.ex. gärna ekologisk"
                     className="w-full h-10 bg-white border border-[#EBE7DF] rounded-xl px-3 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235]"
                   />
                 </div>
@@ -442,7 +442,7 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Sök i hemmet..."
+          placeholder="Sök i Hemmet"
           className="w-full h-10 bg-white border border-[#EBE7DF] rounded-2xl pl-9 pr-8 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235] placeholder:text-stone-400"
         />
         {searchQuery && (
@@ -672,7 +672,7 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
                   type="text"
                   value={editComment}
                   onChange={(e) => setEditComment(e.target.value)}
-                  placeholder="Valfri notering..."
+                  placeholder="Notering"
                   className="w-full h-11 bg-[#FCFAF5] border border-[#EBE7DF] rounded-2xl px-3.5 text-xs text-stone-900"
                 />
               </div>
