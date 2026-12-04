@@ -615,6 +615,9 @@ export function recipeTextFromBlocks(readBlocks: ReadBlock[], pageHeight: number
   const metaLines: string[] = [];
   const ingredients: string[] = [];
   const steps: string[] = [];
+  // What is said about the dish before the recipe itself ("En krämig gryta som hela familjen gillar.")
+  const description: string[] = [];
+  let headingSeen = false;
   for (const { block, items, hasTitle } of blockItems) {
     // A box whose text goes on in a block beside it ("Fett 28 g" to the right of "NÄRINGSVÄRDE ...")
     if (noiseBlocks.some((n) => block.rect.left > n.left + n.width * 0.5 && Math.abs(block.rect.top - n.top) < h * 2.5)) continue;
@@ -663,8 +666,25 @@ export function recipeTextFromBlocks(readBlocks: ReadBlock[], pageHeight: number
       // A box for converting measures ("1 msk = 15 ml", "1 dl vetemjöl = 60 g")
       if (/\d\s*[a-zåäö]*\s*=\s*\d/i.test(text)) continue;
       // An introduction in the first person ("Idag tänkte jag dela med mig ...")
-      if (/\b(?:jag|mig|mitt|mina|oss)\b/i.test(text) && !STEP_VERB.test(stripMarker(text)) && text.split(/\s+/).length >= 8) continue;
+      // (Whole words only: "krämig" does not end in "mig")
+      if (/(?<!\p{L})(?:jag|mig|mitt|mina|oss)(?!\p{L})/iu.test(text) && !STEP_VERB.test(stripMarker(text)) && text.split(/\s+/).length >= 8) continue;
+      // Prose before any heading, ingredient or step that does not tell what to do is a description
+      if (
+        !headingSeen &&
+        found.length === 0 &&
+        ingredients.length === 0 &&
+        steps.length === 0 &&
+        !isHeading(text) &&
+        !NEW_ITEM.test(text) &&
+        !STEP_VERB.test(stripMarker(text)) &&
+        /^\p{L}/u.test(text) &&
+        text.split(/\s+/).length >= 5
+      ) {
+        description.push(sentenceCase(text));
+        continue;
+      }
       if (isHeading(text)) {
+        headingSeen = true;
         otherLanguage = OTHER_LANGUAGE.test(text) || NOTES_HEADING.test(text.trim());
         current = STEP_HEADING.test(text) ? 'step' : INGREDIENT_HEADING.test(text) ? 'ingredient' : current;
         // A part of the ingredients ("Sås", "Till servering") keeps its heading
@@ -762,6 +782,8 @@ export function recipeTextFromBlocks(readBlocks: ReadBlock[], pageHeight: number
   const parts = [titleText];
   if (portions) parts.push(`${portions[1]} portioner`);
   if (time > 0) parts.push(`Tid: ${time} min`);
+  // Ended as a sentence, so the text reader does not take a line of it for a name or an ingredient
+  if (description.length > 0) parts.push(description.join(' ').replace(/([^.!?])$/, '$1.'));
   parts.push('', 'Ingredienser', ...ingredients, '', 'Gör så här', ...uniqueSteps.map((s, i) => `${i + 1}. ${s}`));
   return parts.join('\n');
 }

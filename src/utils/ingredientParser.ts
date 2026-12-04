@@ -2403,7 +2403,12 @@ export function parseRawRecipeText(
         // Other text there, like a blog's introduction, is a description.
         section = 'instructions';
         addStep(line);
-      } else if (line.length > 15) {
+      } else if (
+        line.length > 15 ||
+        // A short line of the description wrapped over several lines ("Mustig gryta" / "med curry")
+        (descriptionParts.length > 0 && /^[a-zåäö]/.test(line)) ||
+        (/^[a-zåäö]/.test(next) && !looksLikeIngredient(next) && !/^\d/.test(line))
+      ) {
         descriptionParts.push(line);
       }
       continue;
