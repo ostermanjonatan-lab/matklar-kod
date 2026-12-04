@@ -74,6 +74,8 @@ function stem(word: string): string {
 export function ingredientKeys(name: string): string[] {
   // "(alt. parmesan)" is another choice, other brackets only describe ("(finhackad)")
   const cleaned = name
+    // "Salt, eller efter smak": the taste is no ingredient
+    .replace(/\b(efter|enligt)\s+(smak|behov|tycke)\b/gi, ' ')
     .replace(/\(\s*alt\.?\s*([^)]*)\)/gi, ' eller $1 ')
     .replace(/\([^)]*\)/g, ' ');
   const keys = new Set<string>();
@@ -185,7 +187,49 @@ export function findIngredientMentions(text: string, ingredients: Ingredient[]):
     m.ingredients = narrowByNumber(lower.slice(m.start, m.end), dedupe(m.ingredients.sort((a, b) => a - b), ingredients), ingredients);
     result.push(m);
   }
-  return result;
+  return narrowBySection(lower, result, ingredients);
+}
+
+/**
+ * When a word fits ingredients from different parts of the recipe ("soja" in both the sauce and
+ * the chili mayonnaise), the step tells which: by naming the part ("såsen") or by the other
+ * ingredients it uses, which belong to only one part. Kept as it is when the step does not say.
+ */
+function narrowBySection(text: string, mentions: IngredientMention[], ingredients: Ingredient[]): IngredientMention[] {
+  const sectionOf = (idx: number) => (ingredients[idx].section || '').trim().toLowerCase();
+  const sections = [...new Set(ingredients.map((_, i) => sectionOf(i)).filter(Boolean))];
+  if (sections.length < 2) return mentions;
+
+  const votes = new Map<string, number>();
+  const vote = (section: string, weight: number) => votes.set(section, (votes.get(section) || 0) + weight);
+
+  // A part named in the step weighs the most: "såsen", "chilimajonnäsen"
+  for (const section of sections) {
+    for (const key of ingredientKeys(section)) {
+      const re = new RegExp(`(?<![${LETTER}])${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([${LETTER}]*)`, 'g');
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(text))) {
+        if (m[1] === '' || WORD_ENDING.test(m[1])) {
+          vote(section, 3);
+          break;
+        }
+      }
+    }
+  }
+  for (const m of mentions) {
+    const own = new Set(m.ingredients.map(sectionOf));
+    if (own.size === 1 && !own.has('')) vote([...own][0], 1);
+  }
+
+  const ranked = [...votes.entries()].sort((a, b) => b[1] - a[1]);
+  if (ranked.length === 0 || (ranked.length > 1 && ranked[0][1] === ranked[1][1])) return mentions;
+  const winner = ranked[0][0];
+  for (const m of mentions) {
+    if (new Set(m.ingredients.map(sectionOf)).size < 2) continue;
+    const keep = m.ingredients.filter((idx) => sectionOf(idx) === winner);
+    if (keep.length > 0) m.ingredients = keep;
+  }
+  return mentions;
 }
 
 /** The same ingredient written twice (once for the salsa, once for the guacamole) counts once. */
