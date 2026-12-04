@@ -145,7 +145,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
 
     setIsOcrLoading(true);
     setOcrReviewMode(false);
-    setOcrStatusText('Optimerar bildkontrast och skärpa...');
+    setOcrStatusText('Förbereder bilden');
     setOcrProgress(10);
 
     try {
@@ -169,7 +169,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       }
     } catch (err) {
       console.error('OCR error:', err);
-      setToastMessage('OCR misslyckades. Bilden sparades ändå som dokument.');
+      setToastMessage('Texten i bilden gick inte att läsa. Bilden sparades med receptet.');
       setTimeout(() => setToastMessage(null), 4000);
     } finally {
       setIsOcrLoading(false);
@@ -216,7 +216,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
 
     // 1. Immediately persist document so it stays permanent across refreshes & devices
     setIsOcrLoading(true);
-    setOcrStatusText('Sparar och optimerar bild permanent...');
+    setOcrStatusText('Sparar bilden');
     setOcrProgress(10);
 
     try {
@@ -267,7 +267,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
 
     setIsUrlFetching(true);
     setUrlFetchProgress(15);
-    setUrlFetchStatus('Ansluter till receptsidan...');
+    setUrlFetchStatus('Hämtar sidan');
     setUrlFetchError(null);
     setSourceType('url');
 
@@ -275,15 +275,15 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
     const progressTimer = setInterval(() => {
       setUrlFetchProgress((prev) => {
         if (prev < 35) {
-          setUrlFetchStatus('Hämtar innehåll från webbplatsen...');
+          setUrlFetchStatus('Hämtar sidan');
           return prev + 10;
         }
         if (prev < 65) {
-          setUrlFetchStatus('Läser av ingredienser och tillagning...');
+          setUrlFetchStatus('Läser ingredienser och steg');
           return prev + 8;
         }
         if (prev < 88) {
-          setUrlFetchStatus('Hämtar bild och sätter kategori...');
+          setUrlFetchStatus('Hämtar bild och kategori');
           return prev + 5;
         }
         if (prev < 96) {
@@ -346,7 +346,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       setUrlFetchProgress(0);
       console.warn('URL scraping error:', err);
       setUrlFetchError(
-        'Kunde inte läsa in receptet från länken. Kontrollera adressen och försök igen.'
+        'Receptet gick inte att hämta från den här sidan.'
       );
     } finally {
       clearInterval(progressTimer);

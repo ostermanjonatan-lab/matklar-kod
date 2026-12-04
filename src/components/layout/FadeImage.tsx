@@ -33,7 +33,11 @@ export const FadeImage: React.FC<FadeImageProps> = ({
   const [loaded, setLoaded] = useState(false);
   // If the smaller picture cannot be had (the image service is out of its monthly quota), the original is used
   const [useOriginal, setUseOriginal] = useState(false);
+  // No picture could be had at all: the Ingen bild box, not a broken picture with its text
+  // (Kept per picture, so another picture in the same place is tried again)
+  const [failedSrc, setFailedSrc] = useState<string | undefined>();
   if (!hasCoverImage(src)) return <NoImage />;
+  if (failedSrc === src) return <NoImage text="Bilden gick inte att visa" />;
   const shown = useOriginal ? src : sizedImage(src, size);
   return (
     <>
@@ -56,7 +60,7 @@ export const FadeImage: React.FC<FadeImageProps> = ({
           } else if (fallbackSrc && el.src !== fallbackSrc) {
             el.src = fallbackSrc;
           } else {
-            setLoaded(true);
+            setFailedSrc(src);
           }
           onError?.(e);
         }}

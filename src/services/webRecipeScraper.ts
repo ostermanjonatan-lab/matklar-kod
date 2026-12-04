@@ -2590,7 +2590,7 @@ export async function scrapeRecipeFromUrl(
   rawUrl: string,
   onProgress?: (percent: number, status: string) => void
 ): Promise<ScrapedRecipe> {
-  onProgress?.(15, 'Ansluter till receptsidan...');
+  onProgress?.(15, 'Hämtar sidan');
   let targetUrl = rawUrl.trim();
   // A link shared from another app often comes with text around it ("Kolla in det här https://…")
   const linkInText = targetUrl.match(/https?:\/\/[^\s<>"']+/i);
@@ -2616,7 +2616,7 @@ export async function scrapeRecipeFromUrl(
 
   // Engine 1: Check Local / Serverless API route with timeout
   try {
-    onProgress?.(25, 'Kontrollerar direktanslutning...');
+    onProgress?.(25, 'Hämtar sidan');
     const res = await fetch(`/api/fetch-recipe?url=${encodeURIComponent(targetUrl)}`, {
       signal: AbortSignal.timeout(8000),
     });
@@ -2624,10 +2624,10 @@ export async function scrapeRecipeFromUrl(
       const text = await res.text();
       // Ensure it is NOT the SPA index.html or an anti-bot blocked page
       if (!isSpaFallbackHtml(text) && !isAntiBotBlockPage(text)) {
-        onProgress?.(70, 'Läser av receptstruktur...');
+        onProgress?.(70, 'Läser receptet');
         const parsed = parseHtmlRecipe(text, targetUrl, 'Server API Proxy');
         if (parsed) {
-          onProgress?.(100, 'Recept klart!');
+          onProgress?.(100, 'Klart');
           return parsed;
         }
       }
@@ -2639,7 +2639,7 @@ export async function scrapeRecipeFromUrl(
   // Engine 2: Jina AI Web Reader
   // Engineered to bypass Cloudflare, bot protections, and CORS
   try {
-    onProgress?.(45, 'Hämtar innehåll och bilder...');
+    onProgress?.(45, 'Hämtar sidan på ett annat sätt');
     const jinaUrl = `https://r.jina.ai/${targetUrl}`;
     const isCoop = targetUrl.toLowerCase().includes('coop.se');
 
@@ -2657,18 +2657,18 @@ export async function scrapeRecipeFromUrl(
     if (res.ok) {
       const content = await res.text();
       if (!isAntiBotBlockPage(content)) {
-        onProgress?.(75, 'Tolkar ingredienser och steg...');
+        onProgress?.(75, 'Läser receptet');
         if (isCoop || content.includes('<script type="application/ld+json">') || content.includes('itemprop="recipeIngredient"')) {
           const parsedHtml = parseHtmlRecipe(content, targetUrl, 'Jina AI Reader (HTML)');
           if (parsedHtml && parsedHtml.ingredients.length > 0) {
-            onProgress?.(100, 'Recept klart!');
+            onProgress?.(100, 'Klart');
             return parsedHtml;
           }
         }
 
         const parsedMd = parseMarkdownRecipe(content, targetUrl);
         if (parsedMd && parsedMd.ingredients.length > 0) {
-          onProgress?.(100, 'Recept klart!');
+          onProgress?.(100, 'Klart');
           return withMetricSteps(parsedMd);
         }
 
@@ -2683,7 +2683,7 @@ export async function scrapeRecipeFromUrl(
               const htmlText = await htmlRes.text();
               const parsed = parseHtmlRecipe(htmlText, targetUrl, 'Jina AI Reader (HTML)');
               if (parsed && parsed.ingredients.length > 0) {
-                onProgress?.(100, 'Recept klart!');
+                onProgress?.(100, 'Klart');
                 return parsed;
               }
             }
@@ -2697,7 +2697,7 @@ export async function scrapeRecipeFromUrl(
 
   // Engine 3: CodeTabs Proxy (HTML)
   try {
-    onProgress?.(82, 'Söker via alternativ proxy...');
+    onProgress?.(82, 'Försöker på ett annat sätt');
     const codeTabsUrl = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`;
     const res = await fetch(codeTabsUrl, {
       signal: AbortSignal.timeout(3500),
@@ -2715,7 +2715,7 @@ export async function scrapeRecipeFromUrl(
 
   // Engine 4: AllOrigins JSON API (JSON unwrapper)
   try {
-    onProgress?.(88, 'Läser av webbdata...');
+    onProgress?.(88, 'Försöker på ett annat sätt');
     const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
     const res = await fetch(allOriginsUrl, {
       signal: AbortSignal.timeout(3500),
@@ -2750,7 +2750,7 @@ export async function scrapeRecipeFromUrl(
 
   // Engine 6: CorsProxy.io
   try {
-    onProgress?.(95, 'Sista försöket...');
+    onProgress?.(95, 'Sista försöket');
     const corsProxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`;
     const res = await fetch(corsProxyUrl, {
       signal: AbortSignal.timeout(3500),
@@ -2767,6 +2767,6 @@ export async function scrapeRecipeFromUrl(
   }
 
   throw new Error(
-    'Kunde inte nå receptsidan automatiskt. Kontrollera adressen eller använd manuell inmatning / OCR.'
+    'Sidan gick inte att hämta.'
   );
 }

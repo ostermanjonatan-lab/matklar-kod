@@ -142,7 +142,7 @@ export async function performClientOCR(
   onProgress?: (progress: number, statusText: string) => void
 ): Promise<{ rawText: string; parsed: ParsedRecipeData; preprocessedDataUrl: string }> {
 
-  if (onProgress) onProgress(10, 'Optimerar bildkontrast och skärpa...');
+  if (onProgress) onProgress(10, 'Förbereder bilden');
 
   let bestDataUrl = '';
   let bestRawText = '';
@@ -158,7 +158,7 @@ export async function performClientOCR(
     });
     bestDataUrl = prep1.dataUrl;
 
-    if (onProgress) onProgress(30, 'Initierar svensk OCR-modell...');
+    if (onProgress) onProgress(30, 'Startar textläsningen');
 
     const { createWorker } = await import('tesseract.js');
     const worker = await createWorker(['swe', 'eng'], 1, {
@@ -166,10 +166,10 @@ export async function performClientOCR(
       logger: (m) => {
         if (onProgress && m.status) {
           if (m.status.includes('loading')) {
-            onProgress(45, 'Laddar OCR-ordbok...');
+            onProgress(45, 'Hämtar ordlistan');
           } else if (m.status.includes('recognizing')) {
             const p = Math.round(45 + (m.progress || 0) * 35);
-            onProgress(p, `Läser text (${Math.round((m.progress || 0) * 100)}%)...`);
+            onProgress(p, `Läser texten, ${Math.round((m.progress || 0) * 100)} %`);
           }
         }
       },
@@ -185,7 +185,7 @@ export async function performClientOCR(
 
       // ── Fallback Pass 2: Binarized (if pass 1 gave very little text) ───────
       if (bestRawText.trim().length < 80) {
-        if (onProgress) onProgress(75, 'Applicerar binarisering för svag text...');
+        if (onProgress) onProgress(75, 'Läser svag text en gång till');
         try {
           const prep2 = await preprocessImageForOcr(imageSource, {
             maxDimension: 2400,
@@ -238,7 +238,7 @@ export async function performClientOCR(
       const gutterX = readByLayout ? null : findTwoColumnGutter(words, pageWidth);
 
       if (gutterX && gutterX > 50 && gutterX < pageWidth - 50) {
-        if (onProgress) onProgress(85, 'Två spalter upptäckta – läser kolumner var för sig...');
+        if (onProgress) onProgress(85, 'Läser spalterna var för sig');
         try {
           const colTop = findColumnTop(words, gutterX, pageHeight);
           const colHeight = Math.round(pageHeight * 0.94) - colTop;
@@ -336,7 +336,7 @@ export async function performClientOCR(
     console.error('OCR preprocessing/worker error:', err);
   }
 
-  if (onProgress) onProgress(100, 'Strukturerar ingredienser och steg...');
+  if (onProgress) onProgress(100, 'Delar upp ingredienser och steg');
 
   const parsed = parseRawRecipeText(bestRawText, { fromOcr: true, linesDone: readByLayout });
   return { rawText: bestRawText, parsed, preprocessedDataUrl: bestDataUrl };
