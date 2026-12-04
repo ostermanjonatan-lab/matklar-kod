@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.230',
+    date: '2026-12-04',
+    items: [
+      'När samma ingrediens finns i flera delar av ett recept, som soja i både sås och dressing, visar Gör så här mängden från den del steget handlar om.',
+      '"Smaka" i ett steg får inte längre mängden från "Salt, eller efter smak".',
+    ],
+  },
+  {
     version: '1.0.229',
     date: '2026-11-28',
     items: [
