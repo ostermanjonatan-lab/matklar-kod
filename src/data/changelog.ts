@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.231',
+    date: '2026-12-04',
+    items: [
+      'I Gör så här visar ett steg som bara säger till exempel "Tillsätt soja" mängden från den del av receptet som stegen runt omkring handlar om.',
+      'Fotoskanning lägger beskrivningen av rätten i Anteckningar i stället för som första steg.',
+    ],
+  },
+  {
     version: '1.0.230',
     date: '2026-12-04',
     items: [
