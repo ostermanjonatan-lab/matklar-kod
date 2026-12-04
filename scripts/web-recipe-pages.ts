@@ -95,4 +95,17 @@ english: { url: 'https://www.example-food.com/banana-bread/', html: wrap(
       { '@type': 'HowToStep', text: 'Mix the flour and baking soda. Stir in 1/2 cup of the sugar.' },
       { '@type': 'HowToStep', text: 'Bake at 350 degrees F for 60 minutes.' }],
   }), `<h1>Easy Banana Bread</h1>${filler}`) },
+// The parts of the ingredients only in data for the page's script (as on Arla), brands marked with ®,
+// the recipe's name over its list, and a meat loaf that is no bread
+groupdata: { url: 'https://www.mejeriet.se/recept/kottfarslimpa/', html: wrap(
+  `<title>Köttfärslimpa med gräddsås</title>` + ld({
+    '@context': 'https://schema.org', '@type': 'Recipe', name: 'Köttfärslimpa med gräddsås', recipeYield: '4', totalTime: 'PT50M',
+    recipeIngredient: ['Köttfärslimpa', '500 g nötfärs', '1 dl Mejeriet Ko® mellanmjölk', '1 ägg', '½ dl ströbröd', '2 msk Svenskt Smör från Mejeriet®', '2 dl Mejeriet Köket® vispgrädde', '1 msk kinesisk soja', '4 eller 6 st kokta potatisar'],
+    recipeInstructions: [
+      { '@type': 'HowToStep', text: 'Blanda färs, mjölk, ägg och ströbröd. Forma en limpa och grädda i ugnen.' },
+      { '@type': 'HowToStep', text: 'Fräs smöret, häll i grädde och soja och låt koka ihop.' }],
+  }), `<h1>Köttfärslimpa med gräddsås</h1><div data-model="${JSON.stringify({ ingredientGroups: [
+    { title: null, ingredients: [{ formattedName: 'Nötfärs' }, { formattedName: 'Mejeriet Ko® Mellanmjölk' }, { formattedName: 'Ägg' }, { formattedName: 'Ströbröd' }] },
+    { title: 'Gräddsås:', ingredients: [{ formattedName: 'Svenskt Smör från Mejeriet®' }, { formattedName: 'Mejeriet Köket® Vispgrädde' }, { formattedName: 'Kinesisk soja' }] },
+    { title: 'Till servering:', ingredients: [{ formattedName: 'Kokta potatisar' }] }] }).replace(/"/g, '&quot;')}"></div>${filler}`) },
 };

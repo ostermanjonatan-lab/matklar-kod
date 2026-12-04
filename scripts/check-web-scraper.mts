@@ -1,5 +1,5 @@
 /**
- * Checks how recipe web pages are read (parseHtmlRecipe) against 12 test pages, and one page
+ * Checks how recipe web pages are read (parseHtmlRecipe) against 13 test pages, and one page
  * through the reader service (scrapeRecipeFromUrl): recipe data
  * for search engines (JSON-LD, also in @graph and with sections), microdata, a WordPress recipe
  * plugin and a page with only headings and lists.
@@ -24,6 +24,24 @@ interface Expected {
 }
 
 const EXPECTED: Record<string, Expected> = {
+  // Parts only in the page's data, brands with ® and the name over the list (as on Arla)
+  "groupdata": {
+    "title": "Köttfärslimpa med gräddsås",
+    "servings": 4,
+    "cookTimeMinutes": 50,
+    "category": "Middag",
+    "ingredients": [
+      "Nötfärs",
+      "Mellanmjölk",
+      "Ägg",
+      "Ströbröd",
+      "Svenskt Smör",
+      "Vispgrädde",
+      "Kinesisk soja",
+      "Kokta potatisar"
+    ],
+    "steps": 2
+  },
   // The reading time at the top of a blog post ("3 min läsning") is not the time to cook
   "blogreadingtime": {
     "title": "Klibbig hoisinköttfärs",
@@ -237,6 +255,18 @@ for (const [key, want] of Object.entries(WANT_METRIC)) {
     failures++;
     console.log(`FEL   ${key} (mått): väntade ${JSON.stringify(want)}, fick ${JSON.stringify({ ingredients: amounts, steps })}`);
   } else console.log(`ok    ${key} (mått)`);
+}
+
+// The parts of the ingredients, in the order of the ingredients ("" for none)
+const WANT_SECTIONS: Record<string, string[]> = {
+  groupdata: ['', '', '', '', 'Gräddsås', 'Gräddsås', 'Gräddsås', 'Till servering'],
+};
+for (const [key, want] of Object.entries(WANT_SECTIONS)) {
+  const got = (results.find(([k]) => k === key)?.[1]?.ingredients || []).map((i) => i.section || '');
+  if (JSON.stringify(got) !== JSON.stringify(want)) {
+    failures++;
+    console.log(`FEL   ${key} (delar): väntade ${JSON.stringify(want)}, fick ${JSON.stringify(got)}`);
+  } else console.log(`ok    ${key} (delar)`);
 }
 
 for (const [key, r] of results) {

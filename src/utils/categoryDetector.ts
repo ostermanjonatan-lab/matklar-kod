@@ -33,10 +33,10 @@ export function detectCategory(rawText?: string): RecipeCategory {
     return 'Förrätt';
   }
 
-  // Pies and pancakes that are food, not dessert: "Kycklingpaj", "Västerbottenpaj", "Fläskpannkaka"
+  // Pies, pancakes and loaves that are food, not dessert or bread: "Kycklingpaj", "Fläskpannkaka", "Köttfärslimpa"
   if (
     /(kyckling|lax|fisk|skink|bacon|västerbotten|ost|purjo|broccoli|spenat|svamp|kantarell|kött|färs|tonfisk|räk|grönsak|zucchini|feta|chèvre|chevre|lök|potatis|tomat|kassler|korv)[a-zåäö]*paj/.test(c) ||
-    /quiche|matpaj|pirog|fläskpannkaka|pannkaka med fläsk|ugnspannkaka med (fläsk|bacon)/.test(c)
+    /quiche|matpaj|pirog|fläskpannkaka|pannkaka med fläsk|ugnspannkaka med (fläsk|bacon)|(färs|fisk|kyckling|lax|kött)limpa/.test(c)
   ) {
     return 'Middag';
   }

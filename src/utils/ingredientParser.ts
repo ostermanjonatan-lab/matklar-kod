@@ -1260,9 +1260,26 @@ export const VALID_UNITS = [
 /**
  * Parse a raw text ingredient line into amount, unit, and name.
  */
+/**
+ * The name without the brand a store or dairy puts in it: "Arla Köket® Vispgrädde" -> "Vispgrädde",
+ * "Svenskt Smör från Arla®" -> "Svenskt Smör". Only marked brands (® or ™) are taken away.
+ */
+function withoutBrand(line: string): string {
+  const out = line
+    .replace(/\s+från\s+\p{Lu}[\p{L}\-&.]*(?:\s+\p{Lu}[\p{L}\-&.]*)?[®™]/gu, '')
+    .replace(/(?<!\p{L})(?:\p{Lu}[\p{L}\-&.]*\s+)?\p{L}[\p{L}\-&.]*[®™]\s*/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  // Something must be left after the amount
+  return /\p{L}{2,}/u.test(out.replace(/^[\d½¼¾⅓⅔⅛\s.,\/–-]+[a-zåäö]{0,6}\.?\s*/i, '')) ? out : line;
+}
+
 export function parseIngredientLine(rawLine: string): Ingredient | null {
+  const line = withoutBrand(rawLine)
+    // "4 eller 8 st tortillabröd" is 4 to 8
+    .replace(/^((?:ca\.?\s+)?\d+(?:[.,]\d+)?)\s+eller\s+(\d+(?:[.,]\d+)?)(?=\s)/i, '$1–$2');
   // American measures from English pages as Swedish ones: "1 cup flour" -> "2,5 dl flour"
-  const result = parseIngredientLineInner(convertImperialMeasures(rawLine));
+  const result = parseIngredientLineInner(convertImperialMeasures(line));
   if (result) {
     // "(à 400 g )" -> "(à 400 g)"
     result.name = result.name.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s{2,}/g, ' ').trim();
