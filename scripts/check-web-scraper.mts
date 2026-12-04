@@ -1,6 +1,7 @@
 /**
- * Checks how recipe web pages are read (parseHtmlRecipe) against 13 test pages, and one page
- * through the reader service (scrapeRecipeFromUrl): recipe data
+ * Checks how recipe web pages are read (parseHtmlRecipe) against 13 test pages, one page through
+ * the reader service (scrapeRecipeFromUrl), and 15 pages from blogs and small sites, both ways:
+ * recipe data
  * for search engines (JSON-LD, also in @graph and with sections), microdata, a WordPress recipe
  * plugin and a page with only headings and lists.
  * Run: npx tsx scripts/check-web-scraper.mts
@@ -298,5 +299,46 @@ for (const [key, r] of results) {
     }
   }
 }
+// Blogs and small sites without recipe data: as they are, and as the reader service gives them back
+const { BLOG_PAGES } = await import('./web-recipe-blogs');
+/** Markdown roughly as the reader service writes it: headings with #, lists with *, rows with | */
+function asMarkdown(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html') as unknown as Document;
+  const walk = (n: Node): string => {
+    if (n.nodeType === 3) return n.textContent || '';
+    if (n.nodeType !== 1) return '';
+    const el = n as Element;
+    const t = el.tagName.toLowerCase();
+    if (t === 'script' || t === 'style') return '';
+    const inner = () => Array.from(el.childNodes).map(walk).join('');
+    if (/^h[1-6]$/.test(t)) return `\n\n${'#'.repeat(Number(t[1]))} ${inner().trim()}\n\n`;
+    if (t === 'br') return '  \n';
+    if (t === 'p' || t === 'div') return `\n\n${inner().trim()}\n\n`;
+    if (t === 'li') return `\n*   ${inner().trim()}`;
+    if (t === 'ol') return '\n\n' + Array.from(el.children).map((c, i) => `${i + 1}.  ${(c.textContent || '').trim()}`).join('\n') + '\n\n';
+    if (t === 'tr') return '\n| ' + Array.from(el.children).map((c) => (c.textContent || '').trim()).join(' | ') + ' |';
+    if (t === 'strong' || t === 'b') return `**${inner()}**`;
+    return inner();
+  };
+  return `Title: ${doc.title}\n\nURL Source: x\n\nMarkdown Content:\n` + walk(doc.body).replace(/\n{3,}/g, '\n\n');
+}
+for (const [key, page] of Object.entries(BLOG_PAGES)) {
+  const ways: [string, Awaited<ReturnType<typeof scrapeRecipeFromUrl>> | null][] = [['sidan', parseHtmlRecipe(page.html, page.url, 'test')]];
+  // Recipe data is not in the reader's text
+  if (!page.html.includes('application/ld+json')) {
+    const markdown = asMarkdown(page.html);
+    (globalThis as unknown as { fetch: unknown }).fetch = async (url: string) =>
+      url.startsWith('https://r.jina.ai/') ? new Response(markdown) : new Response('Access Denied', { status: 403 });
+    ways.push(['läsartjänsten', await scrapeRecipeFromUrl(page.url).catch(() => null)]);
+  }
+  for (const [way, r] of ways) {
+    const got = r ? { title: r.title, ingredients: r.ingredients.map((i) => i.name), steps: r.instructions.length } : null;
+    if (JSON.stringify(got) !== JSON.stringify(page.want)) {
+      failures++;
+      console.log(`FEL   ${key} (${way}): väntade ${JSON.stringify(page.want)}, fick ${JSON.stringify(got)}`);
+    } else console.log(`ok    ${key} (${way})`);
+  }
+}
+
 console.log(failures === 0 ? '\nAlla sidor läses som väntat.' : `\n${failures} sidor läses annorlunda än väntat.`);
 process.exit(failures === 0 ? 0 : 1);

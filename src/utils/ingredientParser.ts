@@ -2083,7 +2083,7 @@ const STEP_VERBS = new Set([
   'tryck', 'tvätta', 'vänd', 'värm', 'vispa', 'börja', 'förvärm', 'fördela', 'placera', 'låt', 'ugnsbaka', 'ångkoka',
 ]);
 
-function startsWithStepVerb(line: string): boolean {
+export function startsWithStepVerb(line: string): boolean {
   const first = line.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-zåäöé]/g, '') || '';
   return STEP_VERBS.has(first);
 }
@@ -2201,6 +2201,11 @@ export function parseRawRecipeText(
     // "27 augusti • Visa översättning" under a post, and a line that only talks to the reader
     // ("Kommer du testa detta? Hoppas! HEJ!")
     .filter((l) => !/\b(?:visa översättning|see translation)\b/i.test(l) && !isChatter(l))
+    // "Det här behöver du (4 port): 300 g nötfärs, 1 påse tacokrydda": the heading on its own line
+    .flatMap((l) => {
+      const m = l.match(/^((?:ingredienser|du behöver|det här behöver du|det behöver du|vad du behöver)[^:]{0,25}):\s+((?:ca\.?\s+)?[\d½¼¾⅓⅔⅛].+)$/i);
+      return m ? [m[1].trim(), m[2].trim()] : [l];
+    })
     // A whole recipe on one line, "Gröt: 1 dl havregryn, 2 dl vatten. Koka upp ...": the name first
     .flatMap((l) => {
       const m = l.match(/^([^\d:]{2,40}):\s+(?=(?:ca\.?\s+)?[\d½¼¾⅓⅔⅛])(.+)$/);
