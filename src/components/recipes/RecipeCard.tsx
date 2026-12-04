@@ -123,7 +123,6 @@ export const RecipeCard = React.memo<RecipeCardProps>(
             {DIFFICULTY_LABELS[recipe.difficulty]}
           </span>
         ) : '',
-        recipe.sourceType === 'recipe_image' ? 'Foto' : recipe.sourceType === 'pdf' || recipe.recipeDocumentUrl ? 'PDF' : '',
         isRecipeNew(recipe) ? <span className={onPhoto ? 'text-emerald-200' : 'text-emerald-700'}>Ny</span> : '',
       ].filter(Boolean);
       return parts.map((part, i) => (
