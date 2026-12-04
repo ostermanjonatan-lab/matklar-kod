@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.232',
+    date: '2026-12-04',
+    items: [
+      'Recept från bloggar och mindre sajter hämtas bättre från webblänk, också när ingredienserna står i löptext, i en tabell eller rad för rad. Menyer, kommentarer och fler recept efter receptet kommer inte med, och sajtens namn tas bort ur receptnamnet.',
+      'Recept från Arla får sina delar, som Tomatsås och Till servering, och varumärken som Arla Köket® tas bort ur ingrediensernas namn.',
+      '"4 eller 8 st" läses som 4–8 st, och köttfärslimpa hamnar under Middag i stället för Bröd.',
+    ],
+  },
+  {
     version: '1.0.231',
     date: '2026-12-04',
     items: [
