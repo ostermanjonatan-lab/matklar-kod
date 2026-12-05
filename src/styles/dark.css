@@ -9,6 +9,7 @@ html.dark .green-header { background-color: rgba(31,51,40,0.72) !important; }
 /* A selected tab (white on a grey track in the light theme) is lighter than its track */
 .dark .bg-stone-100 > .bg-white, .dark .bg-\[\#F0ECE1\] > .bg-white, .dark .bg-stone-100 > * > .bg-white { background-color: #474038 !important; }
 .dark .accent-\[\#284235\] { accent-color: #5E9478 !important; }
+.dark .active\:bg-\[\#FCFAF5\]:active { background-color: #1B1916 !important; }
 .dark .active\:bg-rose-50:active { background-color: rgba(244,63,94,0.10) !important; }
 .dark .active\:bg-stone-100:active { background-color: #2E2A25 !important; }
 .dark .active\:bg-stone-100\/60:active { background-color: rgba(46,42,37,0.60) !important; }
