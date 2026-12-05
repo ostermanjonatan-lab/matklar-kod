@@ -11,6 +11,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.238',
+    date: '2026-12-05',
+    items: ['Recept från ICA och liknande sidor går att hämta även när telefonen inte når tjänsten som läser sidan.'],
+  },
+  {
     version: '1.0.237',
     date: '2026-12-05',
     items: ['Slumpa visar receptet utan konfetti.'],
