@@ -19,9 +19,6 @@ export function scaleIngredientAmount(
 }
 
 /**
- * Format numeric amount into human-friendly representation (e.g. 1.5 -> 1 ½, 0.25 -> ¼)
- */
-/**
  * Amount for the shopping list: decimal comma instead of fractions, e.g. 1,5 (not 1 ½).
  */
 export function formatShoppingAmount(amount: number | null | undefined): string {
@@ -60,18 +57,20 @@ export function formatAmount(amount: number | null | undefined): string {
   return `${whole} ${fractionStr}`;
 }
 
+/**
+ * A recipe's time in minutes, 0 when it has none. The app keeps a single time in
+ * cookTimeMinutes; older recipes can have it in prepTimeMinutes instead.
+ */
+export function recipeMinutes(recipe: { prepTimeMinutes?: number; cookTimeMinutes?: number }): number {
+  const cook = Number(recipe.cookTimeMinutes);
+  if (cook > 0) return cook;
+  const prep = Number(recipe.prepTimeMinutes);
+  return prep > 0 ? prep : 0;
+}
+
 /** The recipe time as formatMinutes writes it; without a time it counts as 30 minutes. */
 export function formatCookingTime(prepMinutes?: number, cookMinutes?: number): string {
-  // Prep time and cook time have been merged into a single "Tillagningstid".
-  // If both arguments are provided, cookMinutes is the primary total time.
-  // If only one argument is provided, prepMinutes receives the value.
-  let total = 0;
-  if (typeof cookMinutes === 'number' && cookMinutes > 0) {
-    total = cookMinutes;
-  } else if (typeof prepMinutes === 'number' && prepMinutes > 0) {
-    total = prepMinutes;
-  }
-
+  const total = recipeMinutes({ prepTimeMinutes: prepMinutes, cookTimeMinutes: cookMinutes });
   if (total <= 0) return '30 min';
   return formatMinutes(total);
 }
@@ -86,7 +85,7 @@ export function formatMinutes(total: number): string {
 }
 
 /**
- * Smart parser for recipe durations across ISO 8601, Swedish, and international expressions.
+ * Minutes from a recipe time as pages and texts write it.
  * Handles ISO durations ("PT30M", "PT1H15M", "PT1.5H"), compound expressions ("1 timme 15 min", "1 h 30 min"),
  * decimal hours ("1,5 timme"), pure hours ("1 timme"), ranges ("30-40 min"), and labeled formats ("Tillagningstid: 45 min").
  */
@@ -170,9 +169,6 @@ export function capitalizeFirst(str?: string | null): string {
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
-/**
- * Combine amount and unit into a single human string (e.g. 5, "dl" -> "5 dl")
- */
 /**
  * Complete Swedish unit pluralization rules.
  * Maps known unit words (both singular and plural forms) to their singular and plural Swedish representations.

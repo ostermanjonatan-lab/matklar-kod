@@ -137,7 +137,6 @@ alter publication supabase_realtime add table shopping_items;
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
       <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
         <div className="bg-stone-900 text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-stone-800 border border-stone-700 text-emerald-400 flex items-center justify-center">
@@ -158,12 +157,9 @@ alter publication supabase_realtime add table shopping_items;
           </button>
         </div>
 
-        {/* Status Toast */}
         {savedToast && <Toast message="Inställningarna är sparade. Appen laddas om." />}
 
-        {/* Body */}
         <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
-          {/* Status Indicator */}
           <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="font-bold text-stone-700">Aktuellt synkläge:</span>
@@ -181,7 +177,6 @@ alter publication supabase_realtime add table shopping_items;
 
           </div>
 
-          {/* Cloud Database Connection Form */}
           <form onSubmit={handleSave} className="space-y-3.5">
             <h4 className="font-bold text-stone-900 text-xs">Koppla molndatabas</h4>
 
@@ -259,7 +254,6 @@ alter publication supabase_realtime add table shopping_items;
           </div>
         </div>
 
-        {/* Footer */}
         <div className="p-4 bg-stone-50 border-t border-stone-200">
           <button
             type="button"

@@ -19,7 +19,6 @@ export function formatRecipeToShareText(recipe: Recipe, targetServings?: number)
 
   const lines: string[] = [];
 
-  // Title
   lines.push(recipe.title.trim());
 
   // Meta row (servings, time, category)
@@ -39,7 +38,6 @@ export function formatRecipeToShareText(recipe: Recipe, targetServings?: number)
     lines.push(recipe.description.trim());
   }
 
-  // Ingredients
   if (recipe.ingredients && recipe.ingredients.length > 0) {
     lines.push('');
     lines.push('INGREDIENSER:');
@@ -73,7 +71,6 @@ export function formatRecipeToShareText(recipe: Recipe, targetServings?: number)
     });
   }
 
-  // Instructions
   if (recipe.instructions && recipe.instructions.length > 0) {
     lines.push('');
     lines.push('GÖR SÅ HÄR:');
@@ -84,14 +81,12 @@ export function formatRecipeToShareText(recipe: Recipe, targetServings?: number)
     });
   }
 
-  // Notes / Tips
   if (recipe.notes && recipe.notes.trim()) {
     lines.push('');
     lines.push('TIPS & ANTECKNINGAR:');
     lines.push(recipe.notes.trim());
   }
 
-  // Source URL
   if (recipe.sourceUrl && recipe.sourceUrl.trim()) {
     lines.push('');
     lines.push(`Källa: ${recipe.sourceUrl.trim()}`);
@@ -101,8 +96,8 @@ export function formatRecipeToShareText(recipe: Recipe, targetServings?: number)
 }
 
 /**
- * Robust copy-to-clipboard function that supports modern Clipboard API
- * with fallback to document.execCommand for older browsers or non-HTTPS/LAN environments.
+ * Copies text with the Clipboard API, or with document.execCommand where that is missing
+ * (older browsers, or the app opened over plain http on the local network).
  */
 export async function copyTextToClipboard(text: string): Promise<boolean> {
   // Method 1: Modern Clipboard API

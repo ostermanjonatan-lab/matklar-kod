@@ -71,7 +71,6 @@ export function useHouseholdSync(deps: HouseholdSyncDeps): void {
     setHouseholdLoaded,
   } = deps;
 
-  // Realtime Sync Subscription
   useEffect(() => {
     const unsubscribeLocal = subscribeToLocalChanges((msg) => {
       setLastSyncTimestamp(Date.now());

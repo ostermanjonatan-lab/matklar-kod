@@ -6,7 +6,7 @@ import { useRecipes } from '../../context/RecipeContext';
 import { X, Check } from 'lucide-react';
 import { parseIngredientsText } from '../../utils/ingredientParser';
 import { uploadRecipePhoto } from '../../utils/imageService';
-import { cleanLeadingStepNumber, formatIngredientsToText } from '../../utils/formatters';
+import { cleanLeadingStepNumber, formatIngredientsToText, recipeMinutes } from '../../utils/formatters';
 import { RecipeFormFields } from './RecipeFormFields';
 import { NutritionEditor, type NutritionEdit } from './NutritionEditor';
 import { productKey, recipeNutrition, type PageNutrition, type ProductLink } from '../../utils/nutrition';
@@ -39,11 +39,7 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
   const [subcategories, setSubcategories] = useState<string[]>(() => getRecipeSubcategories(recipe));
   const [servings, setServings] = useState<number | string>(recipe.servings || 4);
   const [difficulty, setDifficulty] = useState<RecipeDifficulty | undefined>(recipe.difficulty);
-  const [cookingTimeMinutes, setCookingTimeMinutes] = useState<number | string>(() =>
-    Number(recipe.cookTimeMinutes) > 0
-      ? Number(recipe.cookTimeMinutes)
-      : (Number(recipe.prepTimeMinutes) || 30)
-  );
+  const [cookingTimeMinutes, setCookingTimeMinutes] = useState<number | string>(() => recipeMinutes(recipe) || 30);
   const [coverImageUrl, setCoverImageUrl] = useState(recipe.coverImageUrl || '');
   const [coverFocus, setCoverFocus] = useState<CoverFocus | undefined>(recipe.coverFocus);
   const [notes, setNotes] = useState(recipe.notes || '');
@@ -70,14 +66,11 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
   const [productLinks, setProductLinks] = useState<ProductLink[]>(recipe.productLinks || []);
   const [showProductSearch, setShowProductSearch] = useState(false);
 
-  // Image Upload State
   const [isImageUploading, setIsImageUploading] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Delete Confirmation Dialog State
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  // Phone Photo Upload Handler
   const handleCoverImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -161,7 +154,6 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
     if (closeGuardRef) closeGuardRef.current = requestClose;
   });
 
-  // Submit Form
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!title.trim()) return;
@@ -212,7 +204,6 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
         className="relative bg-white w-full max-w-md sm:max-w-xl md:max-w-2xl rounded-t-3xl rounded-b-none sm:rounded-3xl shadow-2xl flex flex-col h-[calc(100dvh-0.75rem)] sm:h-auto sm:max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-5 pt-4 pb-3 border-b border-[#EBE7DF] flex items-center justify-between shrink-0">
           <h2 className="font-serif text-lg font-bold text-stone-900 leading-tight">Redigera recept</h2>
           <button
@@ -227,7 +218,6 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
 
         {toastMessage && <Toast message={toastMessage} />}
 
-        {/* Form */}
         <form id="edit-recipe-form" onSubmit={handleSubmit} className="px-5 pt-4 pb-6 space-y-5 overflow-y-auto overflow-x-hidden flex-1 text-xs min-w-0">
           <RecipeFormFields
             values={{ title, category, subcategories, servings, cookingTimeMinutes, difficulty, coverImageUrl, notes, ingredientsText, instructionsText }}

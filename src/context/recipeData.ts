@@ -6,7 +6,7 @@ import { normalizeCoverFocus } from '../utils/coverFocus';
 import { getDefaultServings } from '../utils/defaultServings';
 import { withBreadCategory } from '../utils/categoryDetector';
 import { hasCoverImage } from '../utils/coverImage';
-import { cleanLeadingStepNumber } from '../utils/formatters';
+import { cleanLeadingStepNumber, recipeMinutes } from '../utils/formatters';
 import { estimateDifficulty, isRecipeDifficulty } from '../utils/recipeDifficulty';
 import type { Recipe, MealPlanDay } from '../types/recipe';
 import { cleanDinnerExtras } from '../utils/dinnerExtras';
@@ -105,12 +105,10 @@ export function sanitizeRecipe(recipe: Recipe): Recipe {
     isPantryStaple: isCommonPantryStaple(ing.name),
   }));
 
-  // Ensure unified Tillagningstid: prepTimeMinutes is always 0
-  const cookingTime = typeof recipe.cookTimeMinutes === 'number' && recipe.cookTimeMinutes > 0
-    ? recipe.cookTimeMinutes
-    : (typeof recipe.prepTimeMinutes === 'number' && recipe.prepTimeMinutes > 0 ? recipe.prepTimeMinutes : 0);
+  // A single Tillagningstid: prepTimeMinutes is always 0
+  const cookingTime = recipeMinutes(recipe);
 
-  // Auto-heal broken demo images or URL typos from previous versions
+  // Starter recipes whose image address was wrong in earlier versions
   let coverImageUrl = recipe.coverImageUrl;
   if (recipe.id && STARTER_IMAGE_FIXES[recipe.id]) {
     if (recipe.id === 'rec-9' && (coverImageUrl?.includes('1621996346565-e3d5d6281691') || !coverImageUrl)) {

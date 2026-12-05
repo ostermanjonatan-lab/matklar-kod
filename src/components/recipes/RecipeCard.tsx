@@ -103,27 +103,27 @@ export const RecipeCard = React.memo<RecipeCardProps>(
         // In the list there is room for the category's icon only, so the difficulty fits
         categoryLabel(recipe.category) ? (
           compactRow ? (
-            <span role="img" aria-label={categoryLabel(recipe.category)} title={categoryLabel(recipe.category)}>
+            <span key="category" role="img" aria-label={categoryLabel(recipe.category)} title={categoryLabel(recipe.category)}>
               <CategoryIcon className="inline-block w-3.5 h-3.5 align-[-2px]" aria-hidden="true" />
             </span>
           ) : (
-            <>
+            <React.Fragment key="category">
               <CategoryIcon className={icon} aria-hidden="true" />
               {categoryLabel(recipe.category)}
-            </>
+            </React.Fragment>
           )
         ) : '',
-        <>
+        <React.Fragment key="time">
           <Clock className={icon} aria-hidden="true" />
           {formatCookingTime(recipe.prepTimeMinutes, recipe.cookTimeMinutes)}
-        </>,
+        </React.Fragment>,
         recipe.difficulty ? (
-          <span className={`inline-flex items-baseline ${compactRow ? 'gap-0.5' : 'gap-1'}`}>
+          <span key="difficulty" className={`inline-flex items-baseline ${compactRow ? 'gap-0.5' : 'gap-1'}`}>
             <DifficultyDots level={recipe.difficulty} light={onPhoto} />
             {DIFFICULTY_LABELS[recipe.difficulty]}
           </span>
         ) : '',
-        isRecipeNew(recipe) ? <span className={onPhoto ? 'text-emerald-200' : 'text-emerald-700'}>Ny</span> : '',
+        isRecipeNew(recipe) ? <span key="new" className={onPhoto ? 'text-emerald-200' : 'text-emerald-700'}>Ny</span> : '',
       ].filter(Boolean);
       return parts.map((part, i) => (
         <span key={i} className="whitespace-nowrap">
@@ -196,7 +196,6 @@ export const RecipeCard = React.memo<RecipeCardProps>(
         style={{ contentVisibility: 'auto', containIntrinsicSize: '300px' }}
         className="group relative aspect-[16/9] md:aspect-[1/1] w-full rounded-2xl overflow-hidden cursor-pointer active:scale-[0.985] transition-transform"
       >
-        {/* Cover Image */}
         <FadeImage
           src={recipe.coverImageUrl} style={coverFocusStyle(recipe.coverFocus)}
           alt={recipe.title}

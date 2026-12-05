@@ -212,7 +212,6 @@ export const HouseholdShareModal: React.FC<HouseholdShareModalProps> = ({ onClos
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
       <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
         <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-[#EBE7DF]">
           <h3 className="font-serif font-bold text-lg text-stone-900">Hushåll och medlemmar</h3>
           <button
@@ -225,7 +224,6 @@ export const HouseholdShareModal: React.FC<HouseholdShareModalProps> = ({ onClos
           </button>
         </div>
 
-        {/* Toast */}
         {toastMessage && <Toast message={toastMessage} />}
 
         <div className="px-5 pb-6 overflow-y-auto flex-1 text-sm">
@@ -344,7 +342,6 @@ export const HouseholdShareModal: React.FC<HouseholdShareModalProps> = ({ onClos
                   ))}
               </div>
 
-              {/* Members */}
               <h4 className="text-xs font-semibold text-stone-500 pt-6 pb-1">Medlemmar ({household.members?.length || 0})</h4>
               <ul className="divide-y divide-[#EBE7DF] border-y border-[#EBE7DF]">
                 {household.members.map((member) => {

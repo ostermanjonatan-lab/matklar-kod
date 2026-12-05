@@ -137,7 +137,6 @@ export const AddShoppingItemModal: React.FC<AddShoppingItemModalProps> = ({ onCl
         {/* Mobile handle */}
         <div className="w-10 h-1 bg-stone-200 rounded-full mx-auto mt-3 sm:hidden shrink-0" />
 
-        {/* Header */}
         <div className="px-5 py-4 flex items-center justify-between border-b border-[#EBE7DF]">
           <div className="flex items-baseline gap-2.5 min-w-0">
             <h2 className="font-serif font-bold text-lg text-stone-900 leading-tight">Lägg till vara</h2>
@@ -158,9 +157,7 @@ export const AddShoppingItemModal: React.FC<AddShoppingItemModalProps> = ({ onCl
           </button>
         </div>
 
-        {/* Form Body */}
         <form onSubmit={(e) => handleSubmit(e, false)} className="p-5 space-y-4 overflow-y-auto">
-          {/* Smart Natural Input */}
           <div>
             <div className="mb-1.5">
               <label className="block text-sm font-semibold text-stone-900">Vad vill du handla?</label>
@@ -190,7 +187,6 @@ export const AddShoppingItemModal: React.FC<AddShoppingItemModalProps> = ({ onCl
           {/* Quick choices for items you often buy */}
           {!smartInput.trim() && <FrequentItems />}
 
-          {/* Live Parsing Preview */}
           {parsedPreview && parsedPreview.name && (
             <ParsedItemPreview
               name={parsedPreview.name}
@@ -201,7 +197,6 @@ export const AddShoppingItemModal: React.FC<AddShoppingItemModalProps> = ({ onCl
             />
           )}
 
-          {/* Optional Advanced Settings Toggle */}
           <div>
             <button
               type="button"
@@ -246,7 +241,6 @@ export const AddShoppingItemModal: React.FC<AddShoppingItemModalProps> = ({ onCl
             )}
           </div>
 
-          {/* Action Buttons */}
           <div className="pt-2 flex flex-col gap-2">
             <div className="flex gap-2">
               <button

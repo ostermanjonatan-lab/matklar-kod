@@ -63,7 +63,6 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
   return (
     <header className="green-header hidden md:flex sticky top-0 z-40 w-full bg-[#284235]/75 backdrop-blur-md backdrop-saturate-150 transition-all h-[72px]">
       <div className="w-full max-w-7xl mx-auto px-6 h-full flex items-center justify-between gap-4">
-        {/* Left: Brand */}
         <div className="flex items-center gap-4 shrink-0">
           <button
             type="button"
@@ -83,7 +82,6 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
 
         {/* Center: Navigation Pill Tabs (Locked fixed width so badge never shifts menu) */}
         <nav className="flex items-center bg-[#FFFFFF]/10 p-1.5 rounded-2xl shrink-0 w-[478px]">
-          {/* Recept */}
           <button
             type="button"
             onClick={() => handleTabClick('recipes')}
@@ -97,7 +95,6 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
             <span>Recept</span>
           </button>
 
-          {/* Planerare */}
           <button
             type="button"
             onClick={() => handleTabClick('mealplan')}
@@ -162,9 +159,7 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
           </button>
         </nav>
 
-        {/* Right: Search & Actions */}
         <div className="flex items-center gap-3 shrink-0">
-          {/* Topbar Search Input */}
           <div className="relative w-48 lg:w-72 flex items-center">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none stroke-[2]" />
             <input
@@ -192,7 +187,6 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
             )}
           </div>
 
-          {/* Add Recipe Button */}
           <button
             type="button"
             onClick={() => onAddRecipeClick()}
@@ -202,7 +196,6 @@ export const DesktopNav: React.FC<DesktopNavProps> = ({
             <span>Nytt recept</span>
           </button>
 
-          {/* Add Shopping Item Button */}
           <button
             type="button"
             onClick={() => onAddShoppingItemClick()}

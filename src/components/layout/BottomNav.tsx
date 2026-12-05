@@ -168,7 +168,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onAddRecipeClick, onAddSho
           <path d="M0,14 Q50,-14 100,14" fill="none" stroke="#E5E0D6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         </svg>
         <div className="relative max-w-md mx-auto flex items-center justify-between px-3 py-1.5">
-          {/* Recept */}
           <button
             type="button"
             onClick={() => handleTabClick('recipes')}
@@ -187,7 +186,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onAddRecipeClick, onAddSho
             <span className="text-[11px] mt-1 font-semibold leading-tight">Recept</span>
           </button>
 
-          {/* Planerare */}
           <button
             type="button"
             onClick={() => handleTabClick('mealplan')}
@@ -206,7 +204,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onAddRecipeClick, onAddSho
             <span className="text-[11px] mt-1 font-semibold leading-tight">Planerare</span>
           </button>
 
-          {/* Prominent Center Action Button */}
           <div className="flex-1 flex items-center justify-center px-1">
             <button
               type="button"

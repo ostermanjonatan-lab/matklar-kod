@@ -1258,9 +1258,6 @@ export const VALID_UNITS = [
 ];
 
 /**
- * Parse a raw text ingredient line into amount, unit, and name.
- */
-/**
  * The name without the brand a store or dairy puts in it: "Arla Köket® Vispgrädde" -> "Vispgrädde",
  * "Svenskt Smör från Arla®" -> "Svenskt Smör". Only marked brands (® or ™) are taken away.
  */
@@ -1274,6 +1271,7 @@ function withoutBrand(line: string): string {
   return /\p{L}{2,}/u.test(out.replace(/^[\d½¼¾⅓⅔⅛\s.,\/–-]+[a-zåäö]{0,6}\.?\s*/i, '')) ? out : line;
 }
 
+/** One ingredient line split into amount, unit and name */
 export function parseIngredientLine(rawLine: string): Ingredient | null {
   const line = withoutBrand(rawLine)
     // "4 eller 8 st tortillabröd" is 4 to 8
@@ -1694,10 +1692,6 @@ export function parseSmartItemInput(rawInput: string): ParsedSmartItem {
 }
 
 /**
- * Parses multi-line ingredients text from the recipe form/modal into structured Ingredient objects.
- * Guarantees that every non-empty line entered by the user is preserved as an ingredient.
- */
-/**
  * One line with two things joined by "+", split into two lines when the part after the plus
  * starts with an amount: "6 dl vatten + 1 buljongtärning" -> "6 dl vatten", "1 buljongtärning".
  * When the first part is only an amount ("1 tsk + 1 msk olja"), both get the name.
@@ -1724,6 +1718,7 @@ export function splitCombinedIngredientLine(line: string): string[] {
   });
 }
 
+/** The ingredient field in the recipe form, one ingredient per line. Every line that is not empty is kept. */
 export function parseIngredientsText(rawText: string): Ingredient[] {
   if (!rawText || !rawText.trim()) return [];
 
@@ -1745,7 +1740,7 @@ export function parseIngredientsText(rawText: string): Ingredient[] {
       if (currentSection) parsed.section = currentSection;
       result.push(parsed);
     } else {
-      // Robust fallback for any line that parseIngredientLine might have discarded as noise
+      // A line parseIngredientLine took for noise is kept as it is
       // (since the user explicitly typed/pasted this into the ingredients box)
       const cleaned = cleanLeadingStepNumber(trimmed);
       if (cleaned) {
@@ -1988,7 +1983,7 @@ export function formatRecipeTitle(rawTitle: string): string {
     return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
   }
 
-  // If ALL CAPS / uppercase-dominated, convert smartly to Swedish sentence case
+  // Text mostly in capitals is written with only the first letter in capital
   const words = cleaned.toLowerCase().split(/\s+/);
   const formattedWords = words.map((w, index) => {
     const cleanWord = w.replace(/^[^\wåäöéèàáü]+|[^\wåäöéèàáü]+$/g, '');
@@ -2459,11 +2454,9 @@ export function parseRawRecipeText(
       continue;
     }
 
-    // Instructions
     addStep(line);
   }
 
-  // Ingredients
   const ingredients: Ingredient[] = [];
   let currentSection: string | undefined;
   for (const m of (linesDone ? ingredientLines : mergeIngredientLines(ingredientLines, fromOcr)).flatMap((l) =>

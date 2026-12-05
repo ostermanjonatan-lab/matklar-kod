@@ -142,7 +142,7 @@ export const ShoppingListView: React.FC = () => {
   }, [storeLayouts, activeStoreId]);
 
 
-  // Add Item Drawer State - Smart natural text input
+  // What is typed in the add field, like "2 paket smör"
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
   useModalBackHandler(showAddForm, () => setShowAddForm(false), 'add-shopping-item');
   const [manualSmartInput, setManualSmartInput] = useState<string>('');
@@ -151,12 +151,10 @@ export const ShoppingListView: React.FC = () => {
   const [manualComment, setManualComment] = useState<string>('');
   const manualInputRef = useRef<HTMLInputElement>(null);
 
-  // Edit Comment Modal State
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
   const [editingCommentText, setEditingCommentText] = useState<string>('');
   useModalBackHandler(Boolean(editingItem), () => setEditingItem(null), 'edit-shopping-comment');
 
-  // Change Aisle Modal State
   // Item whose action menu (comment, category, remove) is open
   const [itemMenu, setItemMenu] = useState<ShoppingItem | null>(null);
   useModalBackHandler(Boolean(itemMenu), () => setItemMenu(null), 'shopping-item-menu');
@@ -168,7 +166,6 @@ export const ShoppingListView: React.FC = () => {
   const [itemToMove, setItemToMove] = useState<ShoppingItem | null>(null);
   useModalBackHandler(Boolean(itemToMove), () => setItemToMove(null), 'change-shopping-aisle');
 
-  // Delete Confirmation State
   const [itemToDelete, setItemToDelete] = useState<ShoppingItem | 'all' | null>(null);
   useModalBackHandler(Boolean(itemToDelete), () => setItemToDelete(null), 'delete-shopping-item');
 
@@ -430,7 +427,6 @@ export const ShoppingListView: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FCFAF5] pb-32 md:pb-16 w-full max-w-full overflow-x-clip font-sans">
-      {/* Toast Notification */}
       {copyToast && <Toast message="Inköpslistan är kopierad" />}
       {shareMessage && <Toast message={shareMessage} onDismiss={() => setShareMessage(null)} />}
       {showShareSheet && (
@@ -459,7 +455,6 @@ export const ShoppingListView: React.FC = () => {
       <div className="green-header relative sticky top-0 md:static z-20 md:z-auto bg-[#284235]/75 backdrop-blur-md backdrop-saturate-150 px-4 md:px-0 py-2.5 md:py-0 shadow-xs md:shadow-none w-full">
         {/* The same width and edge as the page below it and the menu above it */}
         <div className="w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto md:px-6">
-          {/* DESKTOP HEADER (MD+) */}
           <div className="hidden md:flex items-center justify-between gap-4 h-16">
             {/* Left side: Title, Subtab switch & Status badge */}
             <div className="flex items-center gap-4 min-w-0">
@@ -535,7 +530,6 @@ export const ShoppingListView: React.FC = () => {
               {/* Right side: Store selector & Tools (only for list) */}
               {activeSubTab === 'list' && (
                 <div className="flex items-center gap-2 shrink-0">
-                  {/* Store Dropdown */}
                   <div className="relative">
                     <button
                       type="button"
@@ -622,7 +616,6 @@ export const ShoppingListView: React.FC = () => {
                     <Share2 className="w-4 h-4" />
                   </button>
 
-                  {/* Add Item Button */}
                   <button
                     type="button"
                     onClick={() => setShowAddForm((prev) => !prev)}
@@ -732,7 +725,6 @@ export const ShoppingListView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Progress Bar */}
                 {totalCount > 0 && (
                   <div className="w-full bg-[#FFFFFF]/20 h-1.5 rounded-full overflow-hidden mb-2.5">
                     <div
@@ -742,10 +734,8 @@ export const ShoppingListView: React.FC = () => {
                   </div>
                 )}
 
-                {/* Store Profile & Category Tools Bar */}
                 {/* One row: the store to the left, Fäll ihop and Utan kategorier as plain text to the right */}
                 <div className="flex items-center justify-between gap-3 pt-2.5 mt-2 border-t border-[#FFFFFF]/15 text-xs w-full">
-                  {/* Active Store Button with Dropdown */}
                   <div className="relative min-w-0">
                     <button
                       type="button"
@@ -766,7 +756,6 @@ export const ShoppingListView: React.FC = () => {
                       />
                     )}
 
-                    {/* Store Dropdown Menu */}
                     {showStoreDropdown && (
                       <div className="absolute top-full left-0 mt-1 w-56 bg-white rounded-2xl shadow-xl border border-[#EBE7DF] py-1.5 z-30 animate-scale-up">
                         <div className="px-3 py-1 text-xs text-stone-500">
@@ -830,7 +819,6 @@ export const ShoppingListView: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Content */}
       <div className="w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto p-4 md:px-6 md:py-6 space-y-4 md:space-y-6">
         {activeSubTab === 'pantry' ? (
           <AlltidHemmaView onNavigateToShoppingList={() => setActiveSubTab('list')} />
@@ -886,7 +874,6 @@ export const ShoppingListView: React.FC = () => {
                 {/* Quick choices for items you often buy */}
                 {!manualSmartInput.trim() && <FrequentItems />}
 
-                {/* Live Parsing Preview */}
                 {parsedManualPreview && parsedManualPreview.name && (
             <ParsedItemPreview
               name={parsedManualPreview.name}
@@ -897,7 +884,6 @@ export const ShoppingListView: React.FC = () => {
             />
           )}
 
-                {/* Optional Advanced Settings Toggle */}
                 <div>
                   <button
                     type="button"
@@ -966,7 +952,6 @@ export const ShoppingListView: React.FC = () => {
               </form>
             )}
 
-        {/* SHOPPING LIST CONTENT GROUPED BY AISLE */}
         {groupedByAisle.length > 0 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2 md:gap-y-4 items-start w-full">
@@ -1131,7 +1116,6 @@ export const ShoppingListView: React.FC = () => {
         })}
             </div>
 
-            {/* List Management Bottom Actions */}
             <div className="flex flex-col sm:flex-row gap-2.5 pt-4 max-w-md mx-auto w-full">
               {checkedCount > 0 && (
                 <button
@@ -1177,7 +1161,6 @@ export const ShoppingListView: React.FC = () => {
         )}
       </div>
 
-      {/* EDIT COMMENT MODAL */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in">
           <div className="bg-white border border-[#EBE7DF] rounded-3xl p-5 max-w-sm w-full shadow-xl space-y-4 animate-scale-up">
@@ -1231,7 +1214,6 @@ export const ShoppingListView: React.FC = () => {
         </div>
       )}
 
-      {/* ITEM ACTION MENU */}
       {itemMenu && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 animate-fade-in"
@@ -1308,7 +1290,6 @@ export const ShoppingListView: React.FC = () => {
         />
       )}
 
-      {/* CHANGE AISLE MODAL */}
       {itemToMove && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"

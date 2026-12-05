@@ -124,11 +124,6 @@ function inches(text: string): string {
   });
 }
 
-/** Whether a text has American measures that would be changed */
-export function hasImperialMeasures(text: string): boolean {
-  return convertImperialMeasures(text) !== text;
-}
-
 /**
  * The text with American and British measures as Swedish ones. "1 1/2 cups flour" ->
  * "3,5 dl flour", "1 (14-ounce) can tomatoes" -> "1 (400 g) can tomatoes", "350°F" -> "175 °C".

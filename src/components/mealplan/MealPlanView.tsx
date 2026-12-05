@@ -600,7 +600,6 @@ export const MealPlanView: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FCFAF5] pb-28 w-full max-w-full overflow-x-clip font-sans">
-      {/* Toast Notification */}
       {generatedToast && <Toast message={generatedToast} />}
       {removedDinner && (
         <Toast
@@ -675,7 +674,6 @@ export const MealPlanView: React.FC = () => {
                   Slumpa veckan
                 </button>
               )}
-              {/* Desktop Create Shopping List Button */}
               {viewMode !== 'month' && viewMode !== 'stats' && (
               <button
                 type="button"
@@ -751,16 +749,11 @@ export const MealPlanView: React.FC = () => {
       </div>
     </div>
 
-      {/* MAIN CONTENT AREA */}
       <div className="w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto p-4 md:px-6 md:py-6 space-y-4 md:space-y-6">
-        {/* =================================================================== */}
         {/* MODE 1: MASTER-DETAIL SPLIT VIEW (Desktop: Split, Mobile: Story)    */}
-        {/* =================================================================== */}
         {viewMode === 'split' && (
           <div className="flex flex-col md:flex-row md:gap-6 lg:gap-8 md:items-start animate-fade-in">
-            {/* =============================================================== */}
             {/* LEFT MASTER PANEL: VECKANS DAGAR (Desktop Only)                 */}
-            {/* =============================================================== */}
             <div className="hidden md:block w-72 lg:w-80 xl:w-96 shrink-0 sticky top-6 space-y-2.5">
               <div className="flex items-center justify-between px-1 mb-1">
                 <span className="font-serif font-bold text-base text-stone-900">
@@ -793,7 +786,6 @@ export const MealPlanView: React.FC = () => {
                           : 'bg-white/80 hover:bg-white border-[#EBE7DF] hover:border-stone-300'
                       }`}
                     >
-                      {/* Mini Thumbnail */}
                       <div
                         className={`relative w-12 h-12 rounded-xl overflow-hidden shrink-0 flex items-center justify-center transition-all ${
                           hasDinner
@@ -819,7 +811,6 @@ export const MealPlanView: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Day Details */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-0.5">
                           <span
@@ -872,7 +863,6 @@ export const MealPlanView: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Chevron Indicator */}
                       <ChevronRight
                         className={`w-4 h-4 shrink-0 transition-transform ${
                           isSelected
@@ -886,9 +876,7 @@ export const MealPlanView: React.FC = () => {
               </div>
             </div>
 
-            {/* =============================================================== */}
             {/* RIGHT DETAIL PANEL: VALD DAG (Mobile & Desktop)                 */}
-            {/* =============================================================== */}
             <div
               className="w-full flex-1 min-w-0 max-w-xl mx-auto md:max-w-none space-y-4"
               onTouchStart={handleSwipeStart}
@@ -932,7 +920,6 @@ export const MealPlanView: React.FC = () => {
             <div className="bg-white rounded-3xl border border-[#EBE7DF] shadow-md overflow-hidden transition-all">
               {dinnerRecipe ? (
                 <div>
-                  {/* Hero Cover Image Banner */}
                   <div
                     onClick={() => openRecipeDetail(dinnerRecipe)}
                     className="relative aspect-16/10 rounded-t-3xl overflow-hidden cursor-pointer group touch-manipulation"
@@ -946,7 +933,6 @@ export const MealPlanView: React.FC = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 via-45% to-black/20" />
 
-                    {/* Top Floating Badges & Action Buttons */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-white z-10">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="bg-white/95 text-stone-900 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
@@ -959,7 +945,6 @@ export const MealPlanView: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Top Action Buttons (Randomize & Delete) */}
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -986,7 +971,6 @@ export const MealPlanView: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Bottom Info on Hero Image */}
                     <div className="absolute bottom-3.5 left-3.5 right-3.5 text-white">
                       <div className="flex items-center gap-2 text-xs text-stone-200 mb-1 font-medium drop-shadow-xs">
                         <span className="flex items-center gap-1">
@@ -1020,7 +1004,6 @@ export const MealPlanView: React.FC = () => {
                         </p>
                       );
                     })()}
-                    {/* Servings Stepper & Change Recipe Button */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-[380px]:gap-2 min-w-0 bg-[#FCFAF5] border border-[#EBE7DF] rounded-2xl pl-2.5 pr-1.5 min-[380px]:px-3 py-1.5">
                         <Users className="w-4 h-4 text-stone-500 shrink-0 sm:hidden" aria-hidden="true" />
@@ -1212,7 +1195,6 @@ export const MealPlanView: React.FC = () => {
               )}
             </div>
 
-            {/* Desktop Ingredients Quick-List (Widescreen Master-Detail Bonus) */}
             {dinnerRecipe && dinnerRecipe.ingredients && dinnerRecipe.ingredients.length > 0 && (
               <div className="hidden md:block bg-white rounded-3xl border border-[#EBE7DF] p-4 shadow-xs">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#EBE7DF]">
@@ -1299,7 +1281,6 @@ export const MealPlanView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Servings Stepper & Change Recipe Button */}
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
@@ -1378,7 +1359,6 @@ export const MealPlanView: React.FC = () => {
                     </div>
                   </button>
 
-                  {/* Servings Stepper & Change Button */}
                   <div className="flex items-center gap-1.5 shrink-0">
                     <div className="flex items-center gap-1">
                       <button
@@ -1441,9 +1421,6 @@ export const MealPlanView: React.FC = () => {
         </div>
       )}
 
-        {/* =================================================================== */}
-        {/* MODE 2: OVERVIEW MATRIX (ALL 7 DAYS IN BEAUTIFUL COMPACT ROWS)     */}
-        {/* =================================================================== */}
         {viewMode === 'stats' && (
           <StatsView today={today} recipes={recipes} getMealPlanForDate={getMealPlanForDate} onOpenRecipe={openRecipeDetail} />
         )}
@@ -1498,7 +1475,6 @@ export const MealPlanView: React.FC = () => {
                   }}
                   className="flex-1 min-w-0 text-left py-3 flex items-center gap-3 cursor-pointer touch-manipulation active:bg-stone-100/60"
                 >
-                  {/* Thumbnail */}
                   <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-stone-100 shrink-0">
                     {dRecipe || hasCustomDinner ? (
                       <DinnerImage recipe={dRecipe} custom={dayData?.customDinner?.trim()} extras={extraRecipes(dayData)} max={4} size="thumb" />
@@ -1626,9 +1602,7 @@ export const MealPlanView: React.FC = () => {
         )}
       </div>
 
-      {/* =================================================================== */}
       {/* RECIPE PICKER MODAL (WITH CATEGORIES & SEARCH & CUSTOM MEAL TAB)   */}
-      {/* =================================================================== */}
       {pickerState && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
           <div
@@ -1820,9 +1794,6 @@ export const MealPlanView: React.FC = () => {
         />
       )}
 
-      {/* =================================================================== */}
-      {/* GENERATE SHOPPING LIST MODAL                                        */}
-      {/* =================================================================== */}
       {showGenerateModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
           <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4">
@@ -1873,9 +1844,6 @@ export const MealPlanView: React.FC = () => {
         </div>
       )}
 
-      {/* =================================================================== */}
-      {/* CLEAR WEEK CONFIRMATION MODAL                                       */}
-      {/* =================================================================== */}
       {showClearWeekModal && (
         <ConfirmSheet
           title={`Töm vecka ${weekNumber}?`}

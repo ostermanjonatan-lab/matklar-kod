@@ -138,7 +138,6 @@ function layout(
     y = PAD;
   }
 
-  // Name
   const titleFont = `700 ${px(60)}px ${SERIF}`;
   ctx.font = titleFont;
   for (const line of wrap(ctx, formatRecipeTitle(recipe.title), inner)) {

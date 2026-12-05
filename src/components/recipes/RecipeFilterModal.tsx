@@ -15,9 +15,7 @@ export interface RecipeFilterModalProps {
   isOpen: boolean;
   onClose: () => void;
   recipes: Recipe[];
-  // Category
   selectedCategory: string;
-  // Subcategories
   selectedSubcategories: string[];
   onToggleSubcategory: (subcat: string) => void;
   onSelectAllSubcategories: (subcats: string[]) => void;
@@ -25,12 +23,9 @@ export interface RecipeFilterModalProps {
   // Cooking time
   maxCookingTime: number | null;
   onChangeMaxCookingTime: (time: number | null) => void;
-  // Difficulty
   difficultyFilter: RecipeDifficulty[];
   onChangeDifficultyFilter: (selected: RecipeDifficulty[]) => void;
-  // Favorites
   onlyFavorites: boolean;
-  // Reset
   onResetFilters: () => void;
   // Active count
   activeFilterCount: number;
@@ -180,7 +175,6 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
       aria-labelledby="filter-modal-title"
     >
       <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-slide-up">
-        {/* Header */}
         <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
           <h2 id="filter-modal-title" className="font-serif font-bold text-lg text-stone-900 leading-tight">
             Filtrera
@@ -208,7 +202,6 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
           </div>
         </div>
 
-        {/* Scrollable Body */}
         <div className="p-5 overflow-y-auto space-y-6 divide-y divide-stone-100">
           {/* Category and favourites are chosen in the tabs above the recipes */}
           <div className="space-y-3.5">
@@ -244,7 +237,6 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
               )}
             </div>
 
-            {/* Search Subcategories Input */}
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
               <input
@@ -265,7 +257,6 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
               )}
             </div>
 
-            {/* Checkbox Grid */}
             <div className="max-h-64 overflow-y-auto divide-y divide-stone-100 border-y border-stone-100">
               {filteredSubcategories.length > 0 ? (
                 filteredSubcategories.map((subcat) => {
@@ -332,7 +323,6 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
           </div>
         </div>
 
-        {/* Sticky Action Footer */}
         <div className="p-4 border-t border-stone-100 bg-white flex items-center gap-3 shrink-0">
           {activeFilterCount > 0 && (
             <button

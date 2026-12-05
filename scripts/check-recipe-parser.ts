@@ -358,7 +358,7 @@ const EXPECTED: Record<string, Expected> = {
     ],
     "steps": 2
   },
-  "instagram": {
+  "instagrampasta": {
     "title": "Världens godaste pasta",
     "servings": 4,
     "cookingTimeMinutes": null,

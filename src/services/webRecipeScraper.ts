@@ -3,6 +3,7 @@ import { nutritionFromSchema, nutritionFromText, type PageNutrition } from '../u
 import { convertImperialMeasures } from '../utils/imperialUnits';
 import { cleanSectionHeading, dropLoneSection, isIngredientSubheading, parseIngredientLine, parseRawRecipeText, splitCombinedIngredientLine, startsWithStepVerb } from '../utils/ingredientParser';
 import { DEFAULT_SUBCATEGORIES } from '../data/categories';
+import { parseRecipeTimeString } from '../utils/formatters';
 import { detectCategory, detectSubcategory, detectSubcategories } from '../utils/categoryDetector';
 
 export interface ScrapedRecipe {
@@ -25,80 +26,6 @@ export interface ScrapedRecipe {
   nutrition?: PageNutrition;
 }
 
-/**
- * Smart parser for recipe durations across ISO 8601, Swedish, and international expressions.
- * Handles ISO durations ("PT30M", "PT1H15M", "PT1.5H"), compound expressions ("1 timme 15 min", "1 h 30 min"),
- * decimal hours ("1,5 timme"), pure hours ("1 timme"), ranges ("30-40 min"), and labeled formats ("Tillagningstid: 45 min").
- */
-function parseRecipeTimeString(rawStr?: string | null): number | undefined {
-  if (!rawStr || typeof rawStr !== 'string') return undefined;
-  const str = rawStr.replace(/\*\*/g, '').replace(/[\*_]/g, '').trim();
-  if (!str) return undefined;
-
-  // 1. ISO 8601 duration: e.g. PT1H30M, PT45M, P0DT1H, PT1.5H
-  const isoMatch = str.match(/P(?:T(?:(\d+(?:[.,]\d+)?)H)?(?:(\d+(?:[.,]\d+)?)M)?(?:(\d+)S)?)/i);
-  if (isoMatch && (isoMatch[1] || isoMatch[2])) {
-    const hours = parseFloat((isoMatch[1] || '0').replace(',', '.'));
-    const minutes = parseFloat((isoMatch[2] || '0').replace(',', '.'));
-    const total = Math.round(hours * 60 + minutes);
-    if (total > 0) return total;
-  }
-
-  // 2. Compound 'X tim / h' + 'Y min': e.g. '1 timme 15 min', '1 timme och 20 minuter', '1 h 30 min'
-  const compoundMatch = str.match(/(\d+(?:[.,]\d+)?)\s*(?:timmar|timme|tim|h|hour|hours)\s*(?:och\s*)?(\d+)\s*(?:minuter|minut|min|m)\b/i);
-  if (compoundMatch) {
-    const hours = parseFloat(compoundMatch[1].replace(',', '.'));
-    const minutes = parseInt(compoundMatch[2], 10);
-    const total = Math.round(hours * 60 + minutes);
-    if (total > 0) return total;
-  }
-
-  // 3. Decimal/fractional hours: e.g. '1,5 timme', '1.5 timmar', '2,5 h', '0,5 tim'
-  const decimalHoursMatch = str.match(/(\d+[.,]\d+)\s*(?:timmar|timme|tim|h|hour|hours)\b/i);
-  if (decimalHoursMatch) {
-    const hours = parseFloat(decimalHoursMatch[1].replace(',', '.'));
-    const total = Math.round(hours * 60);
-    if (total > 0) return total;
-  }
-
-  // 4. Pure hours: e.g. '1 timme', '2 timmar', '1 h'
-  const pureHoursMatch = str.match(/(?:^|\b|\s)(\d+)\s*(?:timmar|timme|tim|h|hour|hours)\b/i);
-  if (pureHoursMatch) {
-    const hours = parseInt(pureHoursMatch[1], 10);
-    if (hours > 0 && hours <= 24) return hours * 60;
-  }
-
-  // 5. Minute ranges: e.g. '20-30 min', '15–20 minuter', '30 till 40 min'
-  const rangeMatch = str.match(/(\d+)\s*(?:-|–|till|to)\s*(\d+)\s*(?:minuter|minut|min|m)\b/i);
-  if (rangeMatch) {
-    const minVal = parseInt(rangeMatch[1], 10);
-    const maxVal = parseInt(rangeMatch[2], 10);
-    return Math.round((minVal + maxVal) / 2);
-  }
-
-  // 6. 'Över 60 min' / '> 60 min' / 'Under 20 min' / '< 20 min'
-  const overUnderMatch = str.match(/(?:över|>|mer än|under|<|mindre än)\s*(\d+)\s*(?:minuter|minut|min|m)\b/i);
-  if (overUnderMatch) {
-    const val = parseInt(overUnderMatch[1], 10);
-    if (val > 0) return val;
-  }
-
-  // 7. Labeled line: 'Tillagningstid: 45 min', 'Tid: 30 min', 'Arbetstid: 20 min'
-  const labeledMatch = str.match(/(?:tillagningstid|tillagning|koktid|stektid|ugnstid|tidsåtgång|arbetstid|total\s*tid|aktiv\s*tid|tid|time|ready in|prep|cook)\s*[:•\-–]?\s*(?:ca\s*|cirka\s*)?(\d+)\s*(?:minuter|minut|min|m)?\b/i);
-  if (labeledMatch && labeledMatch[1]) {
-    const num = parseInt(labeledMatch[1], 10);
-    if (num > 0 && num <= 720) return num;
-  }
-
-  // 8. Single minutes: e.g. '30 minuter', 'ca 45 min', '25 min'
-  const singleMinutesMatch = str.match(/(?:ca\s*|cirka\s*)?(\d+)\s*(?:minuter|minut|min|m)\b/i);
-  if (singleMinutesMatch) {
-    const minutes = parseInt(singleMinutesMatch[1], 10);
-    if (minutes > 0 && minutes <= 720) return minutes;
-  }
-
-  return undefined;
-}
 
 
 /**
@@ -1165,8 +1092,8 @@ function isValidDescription(text?: string | null, title?: string): boolean {
 }
 
 /**
- * Robust DOM extractor for recipe descriptions and preambles across Swedish & international recipe sites.
- * Checks ingress elements, preamble classes, structural headings, and meta tags.
+ * The recipe's description from the page itself: its ingress or preamble, a text by the
+ * headings, or the meta tags.
  */
 function extractDescriptionFromDom(doc: Document, title?: string): string {
   // 1. High-priority recipe preamble and ingress CSS selectors
@@ -1283,10 +1210,6 @@ function extractDescriptionFromDom(doc: Document, title?: string): string {
   return '';
 }
 
-/**
- * Smartly extracts total cooking time from an HTML Document using meta tags,
- * Microdata, schema attributes, and known Swedish/international recipe site DOM selectors.
- */
 /**
  * How long a blog post takes to read ("3 min läsning", "Lästid 4 min", "5 min read"), which blogs
  * show at the top of the post. It is never the time to cook.
@@ -1925,7 +1848,7 @@ function parseMarkdownRecipe(markdown: string, sourceUrl: string): ScrapedRecipe
     }
   }
 
-  // Fallback: If section headings weren't cleanly detected, run smart heuristic recipe parser
+  // Without clear headings, the text is read as a pasted recipe
   if (ingredients.length < 2 || instructions.length < 2) {
     try {
       const fallbackParsed = parseRawRecipeText(markdown);
@@ -1981,12 +1904,6 @@ function parseMarkdownRecipe(markdown: string, sourceUrl: string): ScrapedRecipe
   };
 }
 
-/**
- * Parse schema.org/Recipe JSON-LD structure with smart DOM enhancement
- */
-/**
- * Parse schema.org/Recipe JSON-LD structure with smart DOM enhancement
- */
 /** "Svårighetsgrad: Enkel" or "Nivå: Medel" somewhere on the page. */
 function extractDifficultyFromDom(doc: Document): 1 | 2 | 3 | undefined {
   const text = (doc.body?.textContent || '').replace(/\s+/g, ' ');
@@ -2393,9 +2310,6 @@ function recipeScore(r: ScrapedRecipe | null): number {
   return withAmount * 2 + (r.ingredients.length - badIngredients) + Math.min(steps, 20) - 3 * (badIngredients + badSteps);
 }
 
-/**
- * Parse HTML document for recipes (JSON-LD or DOM)
- */
 /** Headings over a list that are not the name of a part of the recipe */
 const GENERIC_LIST_HEADING =
   /^(ingredienser|ingredients|du behöver|det här behöver du|det behöver du|recept|recipe|så gör du|gör så här|instruktioner|tillagning|tips|näringsvärde|portioner)\b/i;

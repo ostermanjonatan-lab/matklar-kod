@@ -6,10 +6,7 @@ export function useWakeLock() {
   const wakeLockRef = useRef<any>(null);
 
   const requestWakeLock = useCallback(async () => {
-    if (!('wakeLock' in navigator)) {
-      console.warn('Screen Wake Lock API stöds inte i denna webbläsare.');
-      return false;
-    }
+    if (!('wakeLock' in navigator)) return false;
 
     try {
       wakeLockRef.current = await (navigator as any).wakeLock.request('screen');

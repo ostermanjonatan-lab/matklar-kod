@@ -130,7 +130,6 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
             />
           </div>
 
-          {/* Picture */}
           <div>
             <span className={label}>Bild</span>
             {coverImageUrl ? (
@@ -200,7 +199,6 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
             <CoverFocusEditor src={coverImageUrl} value={coverFocus} onSave={setCoverFocus} onClose={() => setAdjustingImage(false)} />
           )}
 
-          {/* Category */}
           <div>
             <span className={label}>Kategori</span>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kategori">
@@ -253,7 +251,6 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
 
           <DifficultyPicker value={difficulty} onChange={setDifficulty} />
 
-          {/* Ingredients */}
           <div>
             <div className="flex items-baseline justify-between mb-1">
               <label className="font-serif font-bold text-stone-900 text-sm" htmlFor={`${idPrefix}-ingredients`}>
@@ -303,7 +300,6 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
             />
           </div>
 
-          {/* Notes */}
           <div>
             <label className={label} htmlFor={`${idPrefix}-notes`}>Anteckningar</label>
             <AutoGrowTextarea

@@ -5,7 +5,7 @@ import { Check, ChevronLeft, Search } from 'lucide-react';
 import type { CoverFocus, Recipe, RecipeDifficulty } from '../../types/recipe';
 import { DifficultyFilter, matchesDifficulty } from './DifficultyPicker';
 import { getRecipeSubcategories } from '../../types/recipe';
-import { formatCookingTime, formatMinutes, formatRecipeTitle } from '../../utils/formatters';
+import { formatCookingTime, formatMinutes, formatRecipeTitle, recipeMinutes } from '../../utils/formatters';
 import { hasCoverImage } from '../../utils/coverImage';
 import { NoImage } from '../layout/NoImage';
 import { FadeImage } from '../layout/FadeImage';
@@ -29,10 +29,8 @@ const MAX_TIMES = [15, 30, 45, 60];
 const MAX_TIME_KEY = 'matklar_dinner_max_time';
 
 /** The time shown for a recipe (see formatCookingTime): without a time it counts as 30 minutes. */
-function recipeMinutes(r: Recipe): number {
-  if (typeof r.cookTimeMinutes === 'number' && r.cookTimeMinutes > 0) return r.cookTimeMinutes;
-  if (typeof r.prepTimeMinutes === 'number' && r.prepTimeMinutes > 0) return r.prepTimeMinutes;
-  return 30;
+function minutesOf(r: Recipe): number {
+  return recipeMinutes(r) || 30;
 }
 
 const timeLabel = formatMinutes;
@@ -309,7 +307,7 @@ export const DinnerBrowser: React.FC<DinnerBrowserProps> = ({ recipes, mealLabel
         (r) =>
           r.category === 'Middag' &&
           matchesDifficulty(r.difficulty, difficultyFilter) &&
-          (maxTime === null || recipeMinutes(r) <= maxTime)
+          (maxTime === null || minutesOf(r) <= maxTime)
       ),
     [recipes, difficultyFilter, maxTime]
   );

@@ -88,7 +88,6 @@ const AppContent: React.FC = () => {
         // Room for the minimized recipe and the timer above the menu (see BottomDock)
         style={{ paddingBottom: 'var(--dock-space, 0px)' }}
       >
-        {/* PWA Install Prompt Banner */}
         <PwaInstallPrompt />
 
         {/* Global Join Request Notification for Household Admin */}
@@ -129,10 +128,8 @@ const AppContent: React.FC = () => {
             />
           ))}
 
-        {/* Global Add Recipe Modal */}
         {showAddModal && <AddRecipeModal onClose={() => setShowAddModal(false)} closeGuardRef={addCloseGuardRef} />}
 
-        {/* Global Add Shopping Item Modal */}
         {showAddShoppingModal && (
           <AddShoppingItemModal onClose={() => setShowAddShoppingModal(false)} />
         )}

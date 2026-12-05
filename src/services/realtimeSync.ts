@@ -1,7 +1,7 @@
 import { getDefaultServings } from '../utils/defaultServings';
 import { cleanDinnerExtras } from '../utils/dinnerExtras';
 import { withBreadCategory } from '../utils/categoryDetector';
-import { cleanLeadingStepNumber } from '../utils/formatters';
+import { cleanLeadingStepNumber, recipeMinutes } from '../utils/formatters';
 import { getSupabase } from './supabaseClient';
 import type { Recipe, MealPlanDay, ShoppingItem, ShoppingListInfo, Household, UserProfile, PantryItem, HouseholdJoinRequest } from '../types/recipe';
 import { WEEKDAY_NAMES, getWeekDates, getWeekStart, isISODate } from '../utils/mealPlanDates';
@@ -153,7 +153,7 @@ export async function pushRecipeToSupabase(recipe: Recipe, householdId: string) 
       ingredients: recipe.ingredients || [],
       instructions: recipe.instructions || [],
       prep_time_minutes: 0,
-      cook_time_minutes: Number(recipe.cookTimeMinutes) > 0 ? Number(recipe.cookTimeMinutes) : (Number(recipe.prepTimeMinutes) || 30),
+      cook_time_minutes: recipeMinutes(recipe) || 30,
       tags: withCoverFocusTag(withProductTags(withNutritionTag(withDifficultyTag(recipe.tags, recipe.difficulty), recipe.pageNutrition), recipe.productLinks), recipe.coverFocus),
       created_at: recipe.createdAt || new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -761,9 +761,6 @@ export async function fetchHouseholdDataFromSupabase(householdId: string): Promi
   }
 }
 
-/**
- * Subscribe to live Supabase Realtime Postgres Changes for the active household
- */
 /** The open channel for each household, so a tick can be sent straight to the others */
 const householdChannels = new Map<string, ReturnType<NonNullable<ReturnType<typeof getSupabase>>['channel']>>();
 

@@ -131,16 +131,6 @@ export interface IngredientMention {
 }
 
 /**
- * Finds the words in a step that name ingredients, e.g. "äggulorna" and "pastan".
- * When two keys match the same word, the longer key wins, so "äggulorna" counts as
- * "äggulor" and not as "ägg". Keys of the same length share the word
- * (e.g. "löken" with both "gul lök" and "rödlök").
- */
-export function findIngredientMentions(text: string, ingredients: Ingredient[]): IngredientMention[] {
-  return findInStep(text, ingredients).mentions;
-}
-
-/**
  * The same for all steps of a recipe. A step that does not tell which of two alike ingredients
  * it means ("Tillsätt soja", with soja in both the sauce and the dressing) is read with the steps
  * around it: the part of the recipe the step before or after works on, otherwise the first one in the list not used yet.
@@ -175,6 +165,12 @@ export function findStepsMentions(texts: string[], ingredients: Ingredient[]): I
   return steps.map((s) => s.mentions);
 }
 
+/**
+ * Finds the words in a step that name ingredients, e.g. "äggulorna" and "pastan".
+ * When two keys match the same word, the longer key wins, so "äggulorna" counts as
+ * "äggulor" and not as "ägg". Keys of the same length share the word
+ * (e.g. "löken" with both "gul lök" and "rödlök").
+ */
 function findInStep(text: string, ingredients: Ingredient[]): { mentions: IngredientMention[]; section: string | null } {
   const lower = text.toLowerCase();
   const matches: { idx: number; start: number; end: number; wordEnd: number }[] = [];

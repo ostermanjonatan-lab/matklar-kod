@@ -22,7 +22,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { formatCookingTime, formatRecipeTitle } from '../../utils/formatters';
+import { formatCookingTime, formatRecipeTitle, recipeMinutes } from '../../utils/formatters';
 import { coverFocusStyle } from '../../utils/coverFocus';
 import { FadeImage } from '../layout/FadeImage';
 
@@ -50,19 +50,10 @@ interface CategoryOption {
   icon: React.ReactNode;
 }
 
-function getRecipeCookingTime(recipe: Recipe): number {
-  if (typeof recipe.cookTimeMinutes === 'number' && recipe.cookTimeMinutes > 0) {
-    return recipe.cookTimeMinutes;
-  }
-  if (typeof recipe.prepTimeMinutes === 'number' && recipe.prepTimeMinutes > 0) {
-    return recipe.prepTimeMinutes;
-  }
-  return 0;
-}
 
 function matchesCookingTime(recipe: Recipe, maxTime: number | null): boolean {
   if (maxTime === null) return true;
-  const time = getRecipeCookingTime(recipe);
+  const time = recipeMinutes(recipe);
   return time > 0 && time <= maxTime;
 }
 
@@ -332,7 +323,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
       <div className="bg-white w-full max-w-md sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Header */}
         <div className="bg-[#FCFAF5] border-b border-[#EBE7DF] px-5 py-4 flex items-center justify-between">
           <div>
             <h3 className="font-serif font-bold text-lg text-stone-900 leading-tight">
@@ -387,7 +377,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
               <MaxTimeInput id="random-max-time" value={maxCookingTime} onChange={setMaxCookingTime} />
             </div>
 
-            {/* Difficulty */}
             <div className="space-y-2">
               <span className="block text-stone-700 font-semibold text-xs">Svårighetsgrad</span>
               <DifficultyFilter selected={difficultyFilter} onChange={setDifficultyFilter} className="flex-wrap" />
@@ -429,7 +418,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
               <MaxTimeInput value={maxCookingTime} onChange={handleTimeFilterChangeInResult} commitOnBlur disabled={isRolling} />
             </div>
 
-            {/* Difficulty */}
             <DifficultyFilter
               selected={difficultyFilter}
               onChange={handleDifficultyChangeInResult}
@@ -482,7 +470,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
                     </div>
                   )}
 
-                  {/* Result Recipe Card */}
                   <div
                     onClick={() => {
                       if (!isRolling) {
@@ -536,7 +523,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="space-y-2 pt-1">
                     <button
                       type="button"

@@ -200,7 +200,6 @@ export const SettingsView: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FCFAF5] pb-32 md:pb-16 w-full max-w-full overflow-x-clip font-sans">
-      {/* Toast Notification */}
       {toastMessage && <Toast message={toastMessage} />}
 
       {showShareModal && <HouseholdShareModal onClose={() => setShowShareModal(false)} />}
@@ -209,7 +208,6 @@ export const SettingsView: React.FC = () => {
       )}
       {showSupabaseModal && <SupabaseConfigModal onClose={() => setShowSupabaseModal(false)} />}
 
-      {/* Header */}
       <div className="green-header sticky top-0 md:static z-20 md:z-auto bg-[#284235]/75 backdrop-blur-md backdrop-saturate-150 px-4 md:px-0 py-3 w-full">
         <div className="w-full max-w-md md:max-w-3xl lg:max-w-4xl mx-auto md:px-6 flex items-center justify-between gap-3">
           <h1 className="font-serif text-xl font-bold text-white leading-tight">Inställningar</h1>
@@ -221,7 +219,6 @@ export const SettingsView: React.FC = () => {
       </div>
 
       <div className="w-full max-w-md md:max-w-3xl lg:max-w-4xl mx-auto px-4 md:px-6 pt-4">
-        {/* Admin Pending Join Requests Banner */}
         {isHouseholdAdmin && joinRequests && joinRequests.length > 0 && (
           <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-amber-950 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-slide-down">
             <div className="flex items-center gap-3 min-w-0">
@@ -284,7 +281,6 @@ export const SettingsView: React.FC = () => {
           </div>
         )}
 
-        {/* Applicant Pending Waiting Status Card */}
         {pendingJoin && pendingJoin.status === 'pending' && (
           <div className="bg-stone-50 border border-amber-300/80 rounded-2xl p-4 text-stone-900 shadow-xs flex items-center justify-between gap-3 animate-slide-down">
             <div className="flex items-center gap-3 min-w-0">
@@ -343,7 +339,6 @@ export const SettingsView: React.FC = () => {
                 Du är {currentUser.displayName}, {isHouseholdAdmin ? 'admin' : 'medlem'}
               </p>
 
-              {/* Delningskod */}
               <div className="mt-4 pt-3 border-t border-[#EBE7DF]">
                 <div className="text-xs text-stone-500">Delningskod</div>
                 <div className="flex items-center justify-between gap-3">
@@ -382,7 +377,6 @@ export const SettingsView: React.FC = () => {
                   ))}
               </div>
 
-              {/* Members */}
               <div className="mt-2 pt-3 border-t border-[#EBE7DF]">
                 <div className="text-xs text-stone-500 pb-1">Medlemmar</div>
                 <ul className="divide-y divide-[#EBE7DF]">

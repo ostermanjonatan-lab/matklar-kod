@@ -44,7 +44,7 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Add Item Drawer State - Smart natural text input
+  // What is typed in the add field, like "2 paket smör"
   const [showAddForm, setShowAddForm] = useState(false);
   useModalBackHandler(showAddForm, () => setShowAddForm(false), 'add-pantry-item-form');
   const [smartInput, setSmartInput] = useState('');
@@ -57,7 +57,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
   // Tip banner state (dismissible)
 
 
-  // Edit Item Modal State
   const [editingItem, setEditingItem] = useState<PantryItem | null>(null);
   useModalBackHandler(Boolean(editingItem), () => setEditingItem(null), 'edit-pantry-item');
   const [editName, setEditName] = useState('');
@@ -66,11 +65,9 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
   const [editAisle, setEditAisle] = useState('Skafferi');
   const [editComment, setEditComment] = useState('');
 
-  // Delete Item Confirmation
   const [itemToDelete, setItemToDelete] = useState<PantryItem | 'all' | null>(null);
   useModalBackHandler(Boolean(itemToDelete), () => setItemToDelete(null), 'delete-pantry-item');
 
-  // Toast Notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -125,7 +122,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
     return parseSmartItemInput(smartInput);
   }, [smartInput]);
 
-  // Smart Add Item Handler
   const handleSmartAddSubmit = (e: React.FormEvent, continueAdding: boolean = false) => {
     e.preventDefault();
     const parsed = parseSmartItemInput(smartInput);
@@ -164,7 +160,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
     }
   };
 
-  // Open Edit Modal
   const handleOpenEdit = (item: PantryItem) => {
     setEditingItem(item);
     setEditName(item.name);
@@ -174,7 +169,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
     setEditComment(item.comment || '');
   };
 
-  // Save Edit Handler
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem || !editName.trim()) return;
@@ -261,7 +255,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
 
   return (
     <div className="w-full space-y-4">
-      {/* Toast Notification */}
       {toastMessage && (
         <Toast
           message={toastMessage}
@@ -273,7 +266,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
         />
       )}
 
-      {/* Add Item Button or Form */}
       {showAddForm ? (
         <form
           onSubmit={(e) => handleSmartAddSubmit(e, false)}
@@ -296,7 +288,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
             </button>
           </div>
 
-          {/* Smart Natural Language Input */}
           <div>
             <label className="block text-sm font-semibold text-stone-900 mb-1.5">Vad vill du alltid ha hemma?</label>
 
@@ -321,7 +312,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
             </div>
           </div>
 
-          {/* Live Parsing Preview */}
           {parsedPreview && parsedPreview.name && (
             <ParsedItemPreview
               name={parsedPreview.name}
@@ -332,7 +322,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
             />
           )}
 
-          {/* Out of Stock Checkbox */}
           <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#FCFAF5] border border-[#EBE7DF]">
             <input
               type="checkbox"
@@ -346,7 +335,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
             </label>
           </div>
 
-          {/* Optional Advanced Settings Toggle */}
           <div>
             <button
               type="button"
@@ -435,7 +423,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
         </button>
       )}
 
-      {/* Search Bar */}
       <div className="relative">
         <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
@@ -456,7 +443,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
         )}
       </div>
 
-      {/* Main Items List */}
       {groupedByAisle.length > 0 ? (
         <div className="space-y-4">
           {groupedByAisle.map((group) => {
@@ -464,7 +450,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
 
             return (
               <div key={group.aisleName}>
-                {/* Category Header */}
                 <div className="py-2 border-b border-[#EBE7DF] flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {renderAisleIcon(group.aisleName)}
@@ -477,7 +462,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
                   )}
                 </div>
 
-                {/* Items in Aisle */}
                 <div className="divide-y divide-[#EBE7DF]/70">
                   {group.items.map((item) => {
                     const amtStr = formatAmount(item.amount);
@@ -517,7 +501,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
                             )}
                           </button>
 
-                          {/* Item Details */}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
@@ -598,7 +581,6 @@ export const AlltidHemmaView: React.FC<AlltidHemmaViewProps> = ({ onNavigateToSh
         </div>
       )}
 
-      {/* EDIT MODAL */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in">
           <div className="bg-white border border-[#EBE7DF] rounded-3xl p-5 max-w-sm w-full shadow-xl space-y-4 animate-scale-up">

@@ -353,7 +353,7 @@ Ingredienser
 Gör så här
 Koka riset.
 Låt grytan puttra 1 timme och 15 minuter.`,
-instagram: `🍝 Världens godaste pasta! 🍝
+instagrampasta: `🍝 Världens godaste pasta! 🍝
 Det här behöver du (4 pers):
 ✅ 400 g pasta
 ✅ 2 dl grädde

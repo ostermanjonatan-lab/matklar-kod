@@ -154,12 +154,7 @@ export function detectCategory(rawText?: string): RecipeCategory {
 }
 
 /**
- * Smartly deduces an appropriate Swedish subcategory from the recipe's title, ingredients,
- * and description, instead of falling back to website domains like "koket.se" or generic placeholders.
- */
-/**
- * Smartly deduces all appropriate Swedish subcategories from the recipe's title, ingredients,
- * and description. For instance, a chicken pasta matches both 'Pasta' and 'Kyckling'.
+ * All the subcategories that fit a recipe, from its title, ingredients and description. For instance, a chicken pasta matches both 'Pasta' and 'Kyckling'.
  */
 export function detectSubcategories(
   title: string = '',

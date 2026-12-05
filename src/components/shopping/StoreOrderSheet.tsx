@@ -80,7 +80,6 @@ export const StoreOrderSheet: React.FC<StoreOrderSheetProps> = ({
     onChangeLayouts(updated);
   };
 
-  // Reordering in Modal
   const handleMoveModalAisle = (index: number, direction: 'up' | 'down') => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= activeStore.aisleOrder.length) return;

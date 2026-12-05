@@ -46,7 +46,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
   const [pastedRecipeText, setPastedRecipeText] = useState('');
 
 
-  // Form Fields
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<RecipeCategory>('Middag');
   const [subcategories, setSubcategories] = useState<string[]>([]);
@@ -65,7 +64,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
   const [ingredientsText, setIngredientsText] = useState<string>('');
   const [instructionsText, setInstructionsText] = useState<string>('');
 
-  // Image Upload State
   const [isImageUploading, setIsImageUploading] = useState(false);
 
   // Document & OCR state
@@ -85,7 +83,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
   const [urlFetchStatus, setUrlFetchStatus] = useState('');
   const [urlFetchError, setUrlFetchError] = useState<string | null>(null);
 
-  // Phone Photo Upload Handler
   const handleCoverImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -236,7 +233,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
     }
   };
 
-  // Full Automatic URL Recipe Scraper
   const handleFetchUrlRecipe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sourceUrl.trim()) return;
@@ -424,7 +420,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
     if (closeGuardRef) closeGuardRef.current = requestClose;
   });
 
-  // Submit Form
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!title.trim()) return;
@@ -471,7 +466,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
         className="relative bg-white w-full max-w-md sm:max-w-xl md:max-w-2xl rounded-t-3xl rounded-b-none sm:rounded-3xl shadow-2xl flex flex-col h-[calc(100dvh-0.75rem)] sm:h-auto sm:max-h-[92vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-5 pt-4 pb-3 border-b border-[#EBE7DF] flex items-center justify-between shrink-0">
           <h2 className="font-serif text-lg font-bold text-stone-900 leading-tight">Lägg till recept</h2>
           <button
@@ -513,13 +507,11 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
           </div>
         </div>
 
-        {/* Toast / Notification */}
         {toastMessage && <Toast message={toastMessage} />}
 
         {/* Link, paste and photo: each fills the space; the form is shown once something is filled in */}
         {activeImportMode !== 'manual' && (
           <div className="flex-1 overflow-y-auto px-5 pt-4 pb-6 text-sm animate-fade-in">
-            {/* LINK */}
             {activeImportMode === 'url' && (
               <form id="url-form" onSubmit={handleFetchUrlRecipe} className="space-y-3">
                 <input
@@ -571,7 +563,6 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
               </form>
             )}
 
-            {/* PASTE */}
             {activeImportMode === 'paste' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">

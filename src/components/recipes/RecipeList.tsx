@@ -1,6 +1,6 @@
 import { getDefaultServings } from '../../utils/defaultServings';
 import { matchesSearch, parseSearch } from '../../utils/recipeSearch';
-import { formatRecipeTitle, scaleIngredientAmount } from '../../utils/formatters';
+import { formatRecipeTitle, recipeMinutes, scaleIngredientAmount } from '../../utils/formatters';
 import { categoryLabel } from '../../data/categories';
 import React, { useState, useMemo, useDeferredValue, useCallback, useRef, useEffect } from 'react';
 import { Toast } from '../layout/Toast';
@@ -345,7 +345,6 @@ export const RecipeList: React.FC = () => {
   // The search as a tree of words with OCH and ELLER (see recipeSearch.ts)
   const search = useMemo(() => parseSearch(deferredSearchQuery), [deferredSearchQuery]);
 
-  // Filter & Sort Recipes
   const sortedAndFilteredRecipes = useMemo(() => {
     const result = recipes.filter((recipe) => {
       const recipeSubcats = getRecipeSubcategories(recipe);
@@ -378,10 +377,7 @@ export const RecipeList: React.FC = () => {
 
       // Max cooking time filter
       if (maxCookingTime !== null) {
-        const totalTime = (typeof recipe.cookTimeMinutes === 'number' && recipe.cookTimeMinutes > 0)
-          ? recipe.cookTimeMinutes
-          : (recipe.prepTimeMinutes || 0);
-        if (totalTime > maxCookingTime) {
+        if (recipeMinutes(recipe) > maxCookingTime) {
           return false;
         }
       }
@@ -402,8 +398,8 @@ export const RecipeList: React.FC = () => {
 
     // Sort result
     result.sort((a, b) => {
-      const totalTimeA = (typeof a.cookTimeMinutes === 'number' && a.cookTimeMinutes > 0) ? a.cookTimeMinutes : (a.prepTimeMinutes || 0);
-      const totalTimeB = (typeof b.cookTimeMinutes === 'number' && b.cookTimeMinutes > 0) ? b.cookTimeMinutes : (b.prepTimeMinutes || 0);
+      const totalTimeA = recipeMinutes(a);
+      const totalTimeB = recipeMinutes(b);
 
       switch (sortBy) {
         case 'time_asc':
@@ -576,7 +572,6 @@ export const RecipeList: React.FC = () => {
 
       {/* Undo confirmation toast */}
       {undoToastMessage && <Toast message={undoToastMessage} />}
-      {/* Recept Filter Modal */}
       {showFilterModal && (
         <RecipeFilterModal
           isOpen={showFilterModal}
@@ -598,7 +593,6 @@ export const RecipeList: React.FC = () => {
         />
       )}
 
-      {/* Sort Bottom Sheet Modal */}
       {showSortSheet && (
         <div
           className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center animate-fade-in font-sans"
@@ -752,7 +746,6 @@ export const RecipeList: React.FC = () => {
 
       </div>
 
-      {/* Main Content Area */}
       <div className="w-full max-w-md md:max-w-5xl lg:max-w-7xl mx-auto px-4 md:px-6 pt-2 md:pt-4 space-y-4 md:space-y-6">
         {/* Number of recipes. "Träffar" only after a search or filter */}
         <div className="flex items-center justify-between px-1 gap-2 min-h-[24px]">

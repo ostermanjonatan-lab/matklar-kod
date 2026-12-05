@@ -12,13 +12,13 @@ function formatTimerDisplay(totalSecs: number): string {
   return h > 0 ? `${h}:${m < 10 ? '0' : ''}${m}:${ss}` : `${m}:${ss}`;
 }
 
+/** The bottom menu is only shown below this width (md:hidden), so only there is the box curved. */
+const MENU_QUERY = '(max-width: 767.98px)';
+
 /**
  * Above the menu a box's bottom edge follows the menu's arc, which rises about 12 px towards
  * the middle across the width of the box. The shape is drawn for the box's measured size.
  */
-/** The bottom menu is only shown below this width (md:hidden), so only there is the box curved. */
-const MENU_QUERY = '(max-width: 767.98px)';
-
 export function useCurvedShape(active: boolean) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [path, setPath] = useState<string | null>(null);

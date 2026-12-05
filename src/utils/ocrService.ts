@@ -268,20 +268,18 @@ export async function performClientOCR(
             }
           }
 
-          // Scan Left Column
           const leftRes = await worker.recognize(bestDataUrl, {
             rectangle: { left: 0, top: colTop, width: Math.min(pageWidth, gutterX + 5), height: colHeight }
           });
           const leftText = leftRes.data.text.trim();
 
-          // Scan Right Column
           const rightLeft = Math.max(0, gutterX - 5);
           const rightRes = await worker.recognize(bestDataUrl, {
             rectangle: { left: rightLeft, top: colTop, width: pageWidth - rightLeft, height: colHeight }
           });
           const rightText = rightRes.data.text.trim();
 
-          // Smart classification of which column is ingredients and which is instructions
+          // Which column holds the ingredients and which the steps
           const stepRegex = /^(\d+[\.\)\-:,]|\b(steg\s*\d+[:\.\-])\s*)/i;
           const ingRegex = /^(\d+|[½¼¾⅓⅔⅛])\s*(g|kg|dl|ml|cl|liter|l|msk|tsk|krm|st|burk|pkt|påse|kruka|klyfta|skiva|bit|näve|kvist|blad|port)\b/i;
           const verbRegex = /^(?:skala|salta|peppra|rulla|skär|skiva|värm|fräs|lyft|lägg|ha i|häll|koka|blanda|sätt|låt|strö|vispa|stek|mät|pressa|servera|dela|rensa|hacka)\b/i;

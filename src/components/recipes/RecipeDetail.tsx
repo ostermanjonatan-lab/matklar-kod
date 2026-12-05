@@ -475,7 +475,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
     setCompletedSteps((prev) => ({ ...prev, [stepNumber]: !prev[stepNumber] }));
   };
 
-  // Save Notes
   const handleSaveNotes = () => {
     updateNotes(recipe.id, notesDraft);
     setIsEditingNotes(false);
@@ -483,7 +482,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
     setTimeout(() => setShowNotesSavedToast(false), 3000);
   };
 
-  // Add Ingredients to Shopping List
   const handleAddToShoppingList = (excludePantry: boolean = true, listId: string | null = null) => {
     const scaledIngredients = recipeToBuy.ingredients.map((ing) => ({
       ...ing,
@@ -499,7 +497,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
     setTimeout(() => setShoppingToast(null), 4000);
   };
 
-  // Add Recipe to Meal Plan
   const handleAddToDay = (dateStr: string) => {
     setMealPlanForDate(dateStr, mealPlanMealType, recipe.id);
     setShowMealPlanPicker(false);
@@ -583,7 +580,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
         className="bg-[#FCFAF5] w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-6xl rounded-none sm:rounded-3xl shadow-2xl sm:border sm:border-[#E8E4DC] overflow-hidden flex flex-col h-[100dvh] sm:h-auto sm:max-h-[90vh] lg:h-[90vh] transition-all relative"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Full Recipe Editing Modal */}
         {isEditingRecipe && (
           <EditRecipeModal
             closeGuardRef={editCloseGuardRef}
@@ -593,7 +589,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
           />
         )}
 
-        {/* Modal Sticky Top Header */}
         <div className="bg-[#FCFAF5]/95 backdrop-blur-md px-4 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:pt-3 pb-3 border-b border-[#EBE7DF] flex items-center justify-between shrink-0 z-20">
           <button
             type="button"
@@ -675,13 +670,10 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
           </div>
         </div>
 
-        {/* WakeLock Toast Notification */}
         {wakeLockToast && <Toast message={wakeLockToast} />}
 
-        {/* Share Toast Notification */}
         {shareToast && <Toast message={shareToast} />}
 
-        {/* Shopping Toast Notification */}
         {shoppingToast && (
           <Toast
             message={shoppingToast}
@@ -699,7 +691,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
           />
         )}
 
-        {/* Scrollable Single-Column Body */}
         {/* Long words and web addresses without spaces break instead of running off the screen */}
         <div ref={scrollContainerRef} className="overflow-y-auto overflow-x-hidden flex-1 overscroll-contain [overflow-wrap:anywhere] lg:overflow-hidden lg:min-h-0 lg:flex lg:flex-col">
           {/* Cover image: full width on a phone */}
@@ -781,7 +772,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
             })()}
             </div>
 
-            {/* Ingredients Section */}
             <div className="space-y-4 pt-1 lg:pt-0">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="font-serif text-lg font-bold text-stone-900">
@@ -808,7 +798,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
               />
             </div>
 
-            {/* Ingredients List (Touch-Friendly Checkable Rows) */}
         <div className="bg-white rounded-3xl border border-[#EBE7DF] shadow-xs overflow-hidden divide-y divide-[#EBE7DF]/70 w-full">
           {shownRecipe.ingredients.map((ing, idx) => {
             const isChecked = !!checkedIngredients[idx];
@@ -906,9 +895,7 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
 
             </div>
 
-        {/* Instructions Steps, Timers, Notes & Actions */}
         <div data-scroll-column className="space-y-5 lg:overflow-y-auto lg:overscroll-contain lg:p-5 lg:pl-6 lg:border-l lg:border-[#EBE7DF]">
-          {/* Instructions Steps */}
           <div>
             <div className="flex items-center justify-between gap-3 mb-2">
               <h2 className="font-serif text-lg font-bold text-stone-900">Gör så här</h2>
@@ -1019,7 +1006,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
           </ol>
         </div>
 
-        {/* Household Notes Section */}
         <div className="space-y-2 w-full">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-lg font-bold text-stone-900">Anteckningar</h2>
@@ -1177,7 +1163,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
         />
       )}
 
-      {/* Meal Plan Day Picker Sheet/Modal */}
       {showMealPlanPicker && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
           <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
@@ -1194,7 +1179,6 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
               </button>
             </div>
 
-            {/* Meal Type Switcher: Middag / Lunch */}
             <div className="flex rounded-2xl bg-[#FCFAF5] border border-[#EBE7DF] p-1">
               <button
                 type="button"
