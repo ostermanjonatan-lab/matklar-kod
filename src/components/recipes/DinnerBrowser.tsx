@@ -5,7 +5,7 @@ import { Check, ChevronLeft, Search } from 'lucide-react';
 import type { CoverFocus, Recipe, RecipeDifficulty } from '../../types/recipe';
 import { DifficultyFilter, matchesDifficulty } from './DifficultyPicker';
 import { getRecipeSubcategories } from '../../types/recipe';
-import { formatCookingTime, formatRecipeTitle } from '../../utils/formatters';
+import { formatCookingTime, formatMinutes, formatRecipeTitle } from '../../utils/formatters';
 import { hasCoverImage } from '../../utils/coverImage';
 import { NoImage } from '../layout/NoImage';
 import { FadeImage } from '../layout/FadeImage';
@@ -35,8 +35,7 @@ function recipeMinutes(r: Recipe): number {
   return 30;
 }
 
-const timeLabel = (minutes: number) =>
-  minutes < 60 ? `${minutes} min` : minutes % 60 === 0 ? `${minutes / 60} tim` : `${Math.floor(minutes / 60)} tim ${minutes % 60} min`;
+const timeLabel = formatMinutes;
 
 
 const Thumb: React.FC<{ src?: string; focus?: CoverFocus }> = ({ src, focus }) =>

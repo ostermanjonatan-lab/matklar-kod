@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { categoryLabel } from '../../data/categories';
 import type { CoverFocus, RecipeCategory, RecipeDifficulty } from '../../types/recipe';
 import { CoverFocusEditor } from './CoverFocusEditor';
+import { DurationInput } from './DurationInput';
 import { coverFocusStyle } from '../../utils/coverFocus';
 import { Camera, ImagePlus, Loader2, Move, Trash2 } from 'lucide-react';
 import { DifficultyPicker } from './DifficultyPicker';
@@ -240,18 +241,12 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
               />
             </div>
             <div>
-              <label className={label} htmlFor={`${idPrefix}-time`}>Tillagningstid, min</label>
-              <input
+              <label className={label} htmlFor={`${idPrefix}-time`}>Tillagningstid</label>
+              <DurationInput
                 id={`${idPrefix}-time`}
-                type="number"
-                inputMode="numeric"
-                min={0}
-                value={cookingTimeMinutes}
-                onChange={(e) => setCookingTimeMinutes(e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                onBlur={() => {
-                  if (cookingTimeMinutes === '') setCookingTimeMinutes(0);
-                }}
-                className={`${field} h-11 text-center`}
+                minutes={cookingTimeMinutes}
+                onChange={setCookingTimeMinutes}
+                fieldClass={`${field} h-11 text-center pl-2 pr-9`}
               />
             </div>
           </div>

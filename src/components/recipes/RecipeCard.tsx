@@ -115,7 +115,7 @@ export const RecipeCard = React.memo<RecipeCardProps>(
         ) : '',
         <>
           <Clock className={icon} aria-hidden="true" />
-          {formatCookingTime(recipe.prepTimeMinutes, recipe.cookTimeMinutes, true)}
+          {formatCookingTime(recipe.prepTimeMinutes, recipe.cookTimeMinutes)}
         </>,
         recipe.difficulty ? (
           <span className={`inline-flex items-baseline ${compactRow ? 'gap-0.5' : 'gap-1'}`}>
