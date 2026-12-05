@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.236',
+    date: '2026-12-05',
+    items: [
+      'Tillagningstider över 90 minuter visas i timmar och minuter, till exempel 2 h 30 min.',
+      'När du lägger till eller redigerar ett recept skriver du tiden i timmar och minuter.',
+    ],
+  },
+  {
     version: '1.0.235',
     date: '2026-12-05',
     items: [
