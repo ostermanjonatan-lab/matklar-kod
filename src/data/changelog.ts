@@ -11,6 +11,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.237',
+    date: '2026-12-05',
+    items: ['Slumpa visar receptet utan konfetti.'],
+  },
+  {
     version: '1.0.236',
     date: '2026-12-05',
     items: [
