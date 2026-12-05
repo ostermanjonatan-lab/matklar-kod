@@ -31,6 +31,19 @@ function recipeFetcherPlugin(): Plugin {
             return;
           }
 
+          // The page through the reader service, as api/fetch-recipe.ts does it
+          const reader = urlParams.searchParams.get('reader');
+          if (reader) {
+            const response = await fetch(`https://r.jina.ai/${targetUrl}`, {
+              headers: { Accept: 'text/plain', 'X-Return-Format': reader === 'html' ? 'html' : 'markdown', 'X-Timeout': '8' },
+              signal: AbortSignal.timeout(9000),
+            });
+            res.statusCode = response.ok ? 200 : 502;
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            res.end(response.ok ? await response.text() : JSON.stringify({ error: `Läsartjänsten svarade med HTTP ${response.status}` }));
+            return;
+          }
+
           // Check if target requires crawler/prerender user agent (e.g. Coop.se SPA dynamic rendering)
           const isPrerenderTarget = targetUrl.toLowerCase().includes('coop.se');
           const userAgent = isPrerenderTarget

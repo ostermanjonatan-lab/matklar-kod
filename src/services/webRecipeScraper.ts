@@ -256,6 +256,32 @@ function withMetricSteps(recipe: ScrapedRecipe): ScrapedRecipe {
  * Tier 4: AllOrigins JSON API
  * Tier 5: CorsProxy.io
  */
+/**
+ * The page from the reader service r.jina.ai. When the phone cannot reach it (a content blocker,
+ * a slow network or the service refusing the phone's address), the app's server asks instead.
+ */
+async function fetchThroughReader(
+  targetUrl: string,
+  format: 'markdown' | 'html',
+  headers: Record<string, string>,
+  timeoutMs: number
+): Promise<Response | null> {
+  try {
+    const res = await fetch(`https://r.jina.ai/${targetUrl}`, { headers, signal: AbortSignal.timeout(timeoutMs) });
+    if (res.ok) return res;
+  } catch {
+    // the server tries below
+  }
+  try {
+    const res = await fetch(`/api/fetch-recipe?reader=${format}&url=${encodeURIComponent(targetUrl)}`, {
+      signal: AbortSignal.timeout(11000),
+    });
+    return res.ok ? res : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function scrapeRecipeFromUrl(
   rawUrl: string,
   onProgress?: (percent: number, status: string) => void
@@ -310,21 +336,17 @@ export async function scrapeRecipeFromUrl(
   // Engineered to bypass Cloudflare, bot protections, and CORS
   try {
     onProgress?.(45, 'Hämtar sidan på ett annat sätt');
-    const jinaUrl = `https://r.jina.ai/${targetUrl}`;
     const isCoop = targetUrl.toLowerCase().includes('coop.se');
 
     // For Coop, HTML format preserves the complete JSON-LD and shopping-cart ingredients that markdown strips
     const returnFormat = isCoop ? 'html' : 'markdown';
-    const res = await fetch(jinaUrl, {
-      headers: {
-        'Accept': isCoop ? 'text/html, text/plain' : 'text/plain',
-        'X-Return-Format': returnFormat,
-        'X-Timeout': '12',
-      },
-      signal: AbortSignal.timeout(13000),
-    });
+    const res = await fetchThroughReader(targetUrl, returnFormat, {
+      'Accept': isCoop ? 'text/html, text/plain' : 'text/plain',
+      'X-Return-Format': returnFormat,
+      'X-Timeout': '12',
+    }, 13000);
 
-    if (res.ok) {
+    if (res?.ok) {
       const content = await res.text();
       if (!isAntiBotBlockPage(content)) {
         onProgress?.(75, 'Läser receptet');
@@ -345,11 +367,8 @@ export async function scrapeRecipeFromUrl(
         // If markdown yielded no ingredients, try HTML format once
         if (!isCoop && returnFormat === 'markdown') {
           try {
-            const htmlRes = await fetch(jinaUrl, {
-              headers: { 'X-Return-Format': 'html', 'X-Timeout': '10' },
-              signal: AbortSignal.timeout(10000),
-            });
-            if (htmlRes.ok) {
+            const htmlRes = await fetchThroughReader(targetUrl, 'html', { 'X-Return-Format': 'html', 'X-Timeout': '10' }, 10000);
+            if (htmlRes?.ok) {
               const htmlText = await htmlRes.text();
               const parsed = parseHtmlRecipe(htmlText, targetUrl, 'Jina AI Reader (HTML)');
               if (parsed && parsed.ingredients.length > 0) {

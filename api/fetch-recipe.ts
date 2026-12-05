@@ -31,6 +31,13 @@ export default async function handler(req: any, res: any) {
     return sendError(res, 400, 'Adressen går inte att hämta');
   }
 
+  // The page as the reader service r.jina.ai gives it. The app asks the service itself first,
+  // and comes here when that does not work from the phone.
+  const reader = req?.query?.reader || (req?.url ? new URL(req.url, 'http://localhost').searchParams.get('reader') : null);
+  if (reader) {
+    return sendReaderPage(res, targetUrl, reader === 'html' ? 'html' : 'markdown');
+  }
+
   try {
     // Check if target requires crawler/prerender user agent (e.g. Coop.se SPA dynamic rendering)
     const isPrerenderTarget = targetUrl.toLowerCase().includes('coop.se');
@@ -138,6 +145,28 @@ export default async function handler(req: any, res: any) {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });
+  }
+}
+
+async function sendReaderPage(res: any, targetUrl: string, format: 'markdown' | 'html') {
+  try {
+    const response = await fetch(`https://r.jina.ai/${targetUrl}`, {
+      headers: { Accept: 'text/plain', 'X-Return-Format': format, 'X-Timeout': '8' },
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!response.ok) return sendError(res, 502, `Läsartjänsten svarade med HTTP ${response.status}`);
+    const text = await response.text();
+    if (res?.setHeader) {
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate');
+      return res.status(200).send(text);
+    }
+    return new Response(text, {
+      status: 200,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 's-maxage=3600, stale-while-revalidate' },
+    });
+  } catch (err: any) {
+    return sendError(res, 502, err?.message || 'Läsartjänsten svarade inte');
   }
 }
 
