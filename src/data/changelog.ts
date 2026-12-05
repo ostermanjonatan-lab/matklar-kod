@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.233',
+    date: '2026-12-05',
+    items: [
+      'Receptkorten visar inte längre Foto eller PDF.',
+      'En receptbild som inte går att ladda visar den grå rutan med kastrullen i stället för en trasig bild.',
+      'Texterna när ett recept hämtas eller skannas säger vad som händer i vardagliga ord, och flera onödiga förklaringar är borttagna.',
+    ],
+  },
+  {
     version: '1.0.232',
     date: '2026-12-04',
     items: [
