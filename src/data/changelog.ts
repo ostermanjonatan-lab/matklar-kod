@@ -12,9 +12,9 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.0.238',
+    version: '1.0.239',
     date: '2026-12-05',
-    text: 'Tillagningstiden räknas ut från stegen när sidan saknar den, och tider över 90 minuter skrivs i timmar och minuter. Recept från ICA går att hämta även när telefonen inte når tjänsten som läser sidan, rutan om att lägga appen på hemskärmen är tydligare och Slumpa har ingen konfetti.',
+    text: 'Tillagningstiden räknas ut från stegen när sidan saknar den, och tider över 90 minuter skrivs i timmar och minuter. Recept från ICA går att hämta även när telefonen inte når tjänsten som läser sidan, svårighetsgraden syns på receptbilderna i mörkt läge och Nyheter har en kort text per dag.',
   },
   {
     version: '1.0.232',
