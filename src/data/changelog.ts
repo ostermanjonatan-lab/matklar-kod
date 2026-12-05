@@ -11,6 +11,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.235',
+    date: '2026-12-05',
+    items: [
+      'När ett recept läses in utan tillagningstid räknas tiden ut från stegen, med det som står i ugnen eller puttrar medan du gör annat.',
+      'Om sidan anger en tid som stegen visar är för kort används tiden från stegen.',
+    ],
+  },
+  {
     version: '1.0.234',
     date: '2026-12-05',
     items: [
