@@ -21,9 +21,12 @@ Svensk app för recept, veckoplan och inköpslista. React, TypeScript och Vite, 
 
 ## Var saker finns
 
-- Kategorier och basvaror: `detectAisle` och `isCommonPantryStaple` i `src/utils/ingredientParser.ts`.
+- Kategorier och basvaror: `detectAisle` och `isCommonPantryStaple` i `src/utils/parser/aisles.ts`. Tolkningen av ingredienser och recepttext ligger i `src/utils/parser/`, och `src/utils/ingredientParser.ts` exporterar allt därifrån.
+- Hämtning från webblänk: `src/services/webRecipeScraper.ts`, med delarna i `src/services/scraper/`.
 - Inköpslistans sammanslagning och valda kategorier: `src/utils/shoppingAggregator.ts`.
-- Synk mot Supabase: `src/services/realtimeSync.ts`. Tabellerna finns i `supabase_schema.sql`.
+- Synk mot Supabase: `src/services/realtimeSync.ts`, med delarna per tabell i `src/services/sync/`. Tabellerna finns i `supabase_schema.sql`.
+- Appens data och funktioner: `src/context/RecipeContext.tsx`. Det som läses in vid start finns i `initialState.ts` och sparandet på telefonen i `useLocalPersistence.ts`, i samma mapp.
+- Receptsidans delar ligger i `src/components/recipes/detail/`.
 - Ändringar i `supabase_schema.sql` måste användaren själv köra i Supabase.
 
 ## Publicering

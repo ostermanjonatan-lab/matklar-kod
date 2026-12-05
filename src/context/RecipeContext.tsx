@@ -1,9 +1,7 @@
 import { getDefaultServings } from '../utils/defaultServings';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { isErasing } from '../utils/eraseAll';
 import type { ReactNode } from 'react';
 import type { Recipe, MealPlanDay, ShoppingItem, TabType, UserProfile, Household, PantryItem, HouseholdJoinRequest, PendingJoinState } from '../types/recipe';
-import { NON_FOOD_SUBCATEGORIES } from '../types/recipe';
 import { INITIAL_RECIPES, INITIAL_MEAL_PLAN } from '../data/mockRecipes';
 import { recordFrequentItem } from '../utils/frequentItems';
 import { withLeftoverPortions, syncLeftoverLunches } from '../utils/leftovers';
@@ -13,12 +11,27 @@ import {
   getWeekStart,
   todayISO,
 } from '../utils/mealPlanDates';
-import { isCommonPantryStaple, detectAisle, resolveSavedAisle } from '../utils/ingredientParser';
+import { isCommonPantryStaple, detectAisle } from '../utils/ingredientParser';
 import { emptyPlanDay, normalizeMealPlan, buildWeek, sanitizeRecipe } from './recipeData';
 import type { RecipeBrowseFilter, RecipeContextType } from './recipeContextType';
 import { useHouseholdSync } from './useHouseholdSync';
 import { useShoppingLists } from './useShoppingLists';
 import { withStoredSwaps } from '../utils/ingredientSwaps';
+import {
+  loadHouseholds,
+  loadActiveHouseholdId,
+  loadCurrentUser,
+  loadRecipes,
+  loadMealPlan,
+  loadShoppingList,
+  loadPantryItems,
+  loadActiveTab,
+  loadPendingJoin,
+  isHouseholdAdminFor,
+} from './initialState';
+import { useHistorySync } from './useHistorySync';
+import { useCustomSubcategories } from './useCustomSubcategories';
+import { useLocalPersistence } from './useLocalPersistence';
 import {
   RECIPES_STORAGE_KEY,
   STARTER_SEEDED_KEY,
@@ -27,7 +40,6 @@ import {
   PANTRY_STORAGE_KEY,
   HOUSEHOLDS_STORAGE_KEY,
   ACTIVE_HOUSEHOLD_ID_KEY,
-  USER_STORAGE_KEY,
   CUSTOM_SUBCATEGORIES_STORAGE_KEY,
   PENDING_JOIN_STORAGE_KEY,
 } from './storageKeys';
@@ -70,144 +82,24 @@ import { isInlineImage, moveInlineImage } from '../utils/imageService';
 const RecipeContext = createContext<RecipeContextType | undefined>(undefined);
 
 export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [households, setHouseholds] = useState<Household[]>(() => {
-    try {
-      const saved = localStorage.getItem(HOUSEHOLDS_STORAGE_KEY);
-      if (saved) {
-        const parsed: Household[] = JSON.parse(saved);
-        // Automatically migrate any legacy joinCode (like "KÖK-4226") to pure 6 digits!
-        return parsed.map((h) => {
-          let joinCode = h.joinCode;
-          if (!joinCode || !/^\d{6}$/.test(joinCode)) {
-            const digits = joinCode ? joinCode.replace(/\D/g, '') : '';
-            let newCode = digits;
-            while (newCode.length < 6) {
-              newCode += Math.floor(Math.random() * 10).toString();
-            }
-            newCode = newCode.slice(0, 6);
-            if (!/^\d{6}$/.test(newCode)) {
-              newCode = Math.floor(100000 + Math.random() * 900000).toString();
-            }
-            joinCode = newCode;
-          }
-          const creatorId = h.creatorId || (h.members && h.members.length > 0 ? h.members[0].id : undefined);
-          const members = (h.members || []).map((m, idx) => {
-            const isCreator = m.id === creatorId || (!creatorId && idx === 0);
-            return {
-              ...m,
-              roleTitle: isCreator ? 'Admin' : (m.roleTitle && m.roleTitle !== 'Huvudkock' ? m.roleTitle : 'Medlem'),
-              isAdmin: isCreator,
-            };
-          });
-          return {
-            ...h,
-            joinCode,
-            creatorId,
-            members,
-          };
-        });
-      }
-      return [];
-    } catch {
-      return [];
-    }
-  });
+  const [households, setHouseholds] = useState<Household[]>(loadHouseholds);
 
-  const [activeHouseholdId, setActiveHouseholdId] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(ACTIVE_HOUSEHOLD_ID_KEY) || null;
-    } catch {
-      return null;
-    }
-  });
+  const [activeHouseholdId, setActiveHouseholdId] = useState<string | null>(loadActiveHouseholdId);
 
   const household = households.find((h) => h.id === activeHouseholdId) || (households.length > 0 ? households[0] : null);
 
-  const [currentUser, setCurrentUser] = useState<UserProfile>(() => {
-    try {
-      const saved = localStorage.getItem(USER_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          ...parsed,
-          roleTitle: parsed.roleTitle || (parsed.isAdmin ? 'Admin' : 'Medlem'),
-          isAdmin: parsed.isAdmin ?? (parsed.roleTitle === 'Admin' || parsed.id === 'user-default'),
-        };
-      }
-      return { id: 'user-default', displayName: 'Huvudkock', initials: 'H', roleTitle: 'Admin', isAdmin: true };
-    } catch {
-      return { id: 'user-default', displayName: 'Huvudkock', initials: 'H', roleTitle: 'Admin', isAdmin: true };
-    }
-  });
+  const [currentUser, setCurrentUser] = useState<UserProfile>(loadCurrentUser);
 
   const currentUserRef = useRef<UserProfile>(currentUser);
   useEffect(() => {
     currentUserRef.current = currentUser;
   }, [currentUser]);
 
-  const isHouseholdAdmin = useMemo(() => {
-    if (!household) return true;
-    if (!household.members || household.members.length === 0) return true;
+  const isHouseholdAdmin = useMemo(() => isHouseholdAdminFor(household, currentUser), [household, currentUser]);
 
-    // Find the household creator / admin ID
-    const adminMember = household.members.find((m) => m.isAdmin) || household.members[0];
-    const adminId = household.creatorId || adminMember?.id;
-    if (!adminId) return true;
+  const [recipes, setRecipes] = useState<Recipe[]>(loadRecipes);
 
-    // Direct ID match
-    if (currentUser.id === adminId) return true;
-
-    // If currentUser is already identified as a member with a different ID
-    const myMemberRecord = household.members.find((m) => m.id === currentUser.id);
-    if (myMemberRecord) {
-      return Boolean(myMemberRecord.isAdmin || myMemberRecord.id === adminId);
-    }
-
-    // Fallback only if currentUser.id is not yet in members:
-    // Match by exact display name, but only if that member record itself is the admin
-    if (adminMember && currentUser.displayName) {
-      const isExactAdminName = currentUser.displayName.trim().toLowerCase() === adminMember.displayName.trim().toLowerCase();
-      if (isExactAdminName && (currentUser.isAdmin || currentUser.roleTitle === 'Admin')) {
-        return true;
-      }
-    }
-
-    return false;
-  }, [household, currentUser]);
-
-  const [recipes, setRecipes] = useState<Recipe[]>(() => {
-    try {
-      const saved = localStorage.getItem(RECIPES_STORAGE_KEY);
-      if (saved !== null) {
-        const parsed: Recipe[] = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          return parsed.map(sanitizeRecipe);
-        }
-      }
-
-      // Check if this device has already seeded or explicitly cleared starter recipes
-      const hasSeeded = localStorage.getItem(STARTER_SEEDED_KEY);
-      if (hasSeeded === 'true') {
-        return [];
-      }
-
-      // First time launch on this device: seed starter demo recipes once
-      localStorage.setItem(STARTER_SEEDED_KEY, 'true');
-      return INITIAL_RECIPES.map(sanitizeRecipe);
-    } catch {
-      return INITIAL_RECIPES.map(sanitizeRecipe);
-    }
-  });
-
-  const [mealPlan, setMealPlan] = useState<MealPlanDay[]>(() => {
-    try {
-      const saved = localStorage.getItem(MEAL_PLAN_STORAGE_KEY);
-      const parsed = saved ? JSON.parse(saved) : null;
-      return normalizeMealPlan(parsed || INITIAL_MEAL_PLAN, recipes);
-    } catch {
-      return normalizeMealPlan(INITIAL_MEAL_PLAN, recipes);
-    }
-  });
+  const [mealPlan, setMealPlan] = useState<MealPlanDay[]>(() => loadMealPlan(recipes));
 
   const [planWeekStart, setPlanWeekStartState] = useState<string>(() => getWeekStart());
   const setPlanWeekStart = useCallback((weekStart: string) => {
@@ -255,62 +147,14 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     [mealPlan]
   );
 
-  const [shoppingList, setShoppingList] = useState<ShoppingItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(SHOPPING_STORAGE_KEY);
-      if (saved) {
-        const parsed: ShoppingItem[] = JSON.parse(saved);
-        const { mergedList } = mergeIngredientsIntoShoppingList(
-          [],
-          parsed.map((item) => ({
-            ...item,
-            aisle: resolveSavedAisle(item.name, item.aisle),
-            // Worked out again, so a change in which things are staples reaches lists already saved
-            isPantryStaple: isCommonPantryStaple(item.name),
-          }))
-        );
-        return mergedList;
-      }
-      return [
-        { id: 'shop-1', name: 'Spaghetti eller Rigatoni', amount: 400, unit: 'g', aisle: 'Skafferi', isPantryStaple: false, checked: false, recipeSource: 'Klassisk Krämig Pasta Carbonara (4 port)' },
-        { id: 'shop-2', name: 'Guanciale eller Pancetta', amount: 200, unit: 'g', aisle: 'Kött & Chark', isPantryStaple: false, checked: false, recipeSource: 'Klassisk Krämig Pasta Carbonara (4 port)' },
-        { id: 'shop-3', name: 'Pecorino Romano', amount: 80, unit: 'g', aisle: 'Mejeri', isPantryStaple: false, checked: true, recipeSource: 'Klassisk Krämig Pasta Carbonara (4 port)' },
-        { id: 'shop-4', name: 'Färska äggulor', amount: 4, unit: 'st', aisle: 'Mejeri', isPantryStaple: false, checked: false, recipeSource: 'Klassisk Krämig Pasta Carbonara (4 port)' },
-      ];
-    } catch {
-      return [];
-    }
-  });
+  const [shoppingList, setShoppingList] = useState<ShoppingItem[]>(loadShoppingList);
   // The list as it is right now, also between renders (see toggleShoppingItem)
   const shoppingListRef = useRef(shoppingList);
   shoppingListRef.current = shoppingList;
 
-  const [pantryItems, setPantryItems] = useState<PantryItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(PANTRY_STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-      return [];
-    } catch {
-      return [];
-    }
-  });
+  const [pantryItems, setPantryItems] = useState<PantryItem[]>(loadPantryItems);
 
-  const [activeTab, setActiveTabState] = useState<TabType>(() => {
-    if (typeof window !== 'undefined') {
-      const validTabs: TabType[] = ['recipes', 'mealplan', 'shopping', 'settings'];
-      const searchTab = new URLSearchParams(window.location.search).get('tab');
-      if (searchTab && validTabs.includes(searchTab as TabType)) {
-        return searchTab as TabType;
-      }
-      const hash = window.location.hash.replace(/^#/, '');
-      if (validTabs.includes(hash as TabType)) {
-        return hash as TabType;
-      }
-    }
-    return 'recipes';
-  });
+  const [activeTab, setActiveTabState] = useState<TabType>(loadActiveTab);
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [lastSyncTimestamp, setLastSyncTimestamp] = useState<number>(() => Date.now());
@@ -318,14 +162,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const [householdLoaded, setHouseholdLoaded] = useState<boolean>(false);
 
   const [joinRequests, setJoinRequests] = useState<HouseholdJoinRequest[]>([]);
-  const [pendingJoin, setPendingJoin] = useState<PendingJoinState | null>(() => {
-    try {
-      const saved = localStorage.getItem(PENDING_JOIN_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [pendingJoin, setPendingJoin] = useState<PendingJoinState | null>(loadPendingJoin);
 
   useEffect(() => {
     try {
@@ -348,99 +185,9 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   const pendingShoppingCheckedTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const recentLocalShoppingUpdatesRef = useRef<Map<string, number>>(new Map());
 
-  // Synchronize browser history (HTML5 History API) with app navigation & Android back button
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+  useHistorySync(setActiveTabState, setRecipes, setSelectedRecipe);
 
-    const validTabs: TabType[] = ['recipes', 'mealplan', 'shopping', 'settings'];
-    const searchTab = new URLSearchParams(window.location.search).get('tab');
-    const initialHash = window.location.hash.replace(/^#/, '');
-    const initialTab = (searchTab && validTabs.includes(searchTab as TabType))
-      ? (searchTab as TabType)
-      : (validTabs.includes(initialHash as TabType) ? (initialHash as TabType) : 'recipes');
-
-    if (!window.history.state || window.history.state.app !== 'receptapp') {
-      window.history.replaceState(
-        { app: 'receptapp', tab: initialTab, recipeId: null },
-        '',
-        initialTab === 'recipes' ? window.location.pathname : `#${initialTab}`
-      );
-    }
-
-    const handlePopState = (event: PopStateEvent) => {
-      // If the entry we navigated to is marked as a modal, modal hooks will handle it
-      if (event.state?.receptAppModal) {
-        return;
-      }
-
-      const state = event.state;
-      if (state && state.app === 'receptapp') {
-        if (state.tab && validTabs.includes(state.tab)) {
-          setActiveTabState(state.tab);
-        }
-
-        if (state.recipeId) {
-          setRecipes((currentRecipes) => {
-            const found = currentRecipes.find((r) => r.id === state.recipeId);
-            if (found) {
-              setSelectedRecipe(found);
-            }
-            return currentRecipes;
-          });
-        } else {
-          setSelectedRecipe(null);
-        }
-      } else {
-        setSelectedRecipe(null);
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  const [customSubcategories, setCustomSubcategories] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(CUSTOM_SUBCATEGORIES_STORAGE_KEY);
-      let list: string[] = [];
-      if (saved) {
-        list = JSON.parse(saved);
-      }
-      const customSet = new Set<string>();
-      list.forEach((s) => {
-        const trimmed = s.trim();
-        if (
-          trimmed &&
-          !NON_FOOD_SUBCATEGORIES.has(trimmed) &&
-          trimmed !== 'Fisk & Skaldjur' &&
-          trimmed !== 'Skaldjur & Fisk' &&
-          trimmed !== 'Vegetariskt & Veganskt'
-        ) {
-          customSet.add(trimmed);
-        }
-      });
-      return Array.from(customSet);
-    } catch {
-      return [];
-    }
-  });
-
-  const addCustomSubcategory = useCallback((subcat: string) => {
-    const trimmed = subcat.trim();
-    if (!trimmed) return;
-    const formatted = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-    setCustomSubcategories((prev) => {
-      if (prev.some((s) => s.toLowerCase() === formatted.toLowerCase())) {
-        return prev;
-      }
-      return [...prev, formatted];
-    });
-  }, []);
-
-  const removeCustomSubcategory = useCallback((subcat: string) => {
-    const target = subcat.trim().toLowerCase();
-    setCustomSubcategories((prev) => prev.filter((s) => s.toLowerCase() !== target));
-  }, []);
+  const { customSubcategories, setCustomSubcategories, addCustomSubcategory, removeCustomSubcategory } = useCustomSubcategories();
 
   const [isLiveSupabase, setIsLiveSupabase] = useState<boolean>(() => getSupabaseConfig().isConfigured);
   const realtimeStatus: 'connected' | 'connecting' | 'local_sync' = isLiveSupabase ? 'connected' : 'local_sync';
@@ -451,92 +198,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     });
   }, []);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(CUSTOM_SUBCATEGORIES_STORAGE_KEY, JSON.stringify(customSubcategories));
-    } catch (e) {
-      console.error('Save customSubcategories error', e);
-    }
-  }, [customSubcategories]);
-
-  // Local storage persistence (debounced to avoid blocking main thread on rapid UI updates)
-  const pendingRecipesSaveRef = useRef<Recipe[] | null>(null);
-
-  useEffect(() => {
-    pendingRecipesSaveRef.current = recipes;
-    const timer = setTimeout(() => {
-      if (pendingRecipesSaveRef.current) {
-        try {
-          localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(pendingRecipesSaveRef.current));
-        } catch (e) {
-          console.error('Save recipes error', e);
-        }
-      }
-    }, 350);
-
-    return () => clearTimeout(timer);
-  }, [recipes]);
-
-  // Flush any pending recipe saves immediately before window unload/refresh
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (pendingRecipesSaveRef.current && !isErasing()) {
-        try {
-          localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(pendingRecipesSaveRef.current));
-        } catch (e) {
-          console.error('Save recipes beforeunload error', e);
-        }
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(MEAL_PLAN_STORAGE_KEY, JSON.stringify(mealPlan));
-    } catch (e) {
-      console.error('Save mealPlan error', e);
-    }
-  }, [mealPlan]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SHOPPING_STORAGE_KEY, JSON.stringify(shoppingList));
-    } catch (e) {
-      console.error('Save shoppingList error', e);
-    }
-  }, [shoppingList]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(PANTRY_STORAGE_KEY, JSON.stringify(pantryItems));
-    } catch (e) {
-      console.error('Save pantryItems error', e);
-    }
-  }, [pantryItems]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(HOUSEHOLDS_STORAGE_KEY, JSON.stringify(households));
-      if (activeHouseholdId) {
-        localStorage.setItem(ACTIVE_HOUSEHOLD_ID_KEY, activeHouseholdId);
-      } else {
-        localStorage.removeItem(ACTIVE_HOUSEHOLD_ID_KEY);
-      }
-    } catch (e) {
-      console.error('Save households error', e);
-    }
-  }, [households, activeHouseholdId]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
-    } catch (e) {
-      console.error('Save user error', e);
-    }
-  }, [currentUser]);
+  useLocalPersistence({ recipes, mealPlan, shoppingList, pantryItems, households, activeHouseholdId, currentUser });
 
   // Ensure active household row is synced to Supabase (name, code, creator)
   useEffect(() => {
