@@ -2022,7 +2022,9 @@ function parseJsonLdRecipe(schema: any, sourceUrl: string, doc: Document, engine
   const domTime = extractCookingTimeFromDom(doc);
   const prepTimeMinutes = 0;
   // 0 when the page gives no time; the form then keeps its own value
-  const cookTimeMinutes = parsedTotal || parsedCook || domTime || parsedPrep || 0;
+  // With no total, the time to prepare and the time to cook together
+  const prepAndCook = parsedPrep && parsedCook ? parsedPrep + parsedCook : undefined;
+  const cookTimeMinutes = parsedTotal || prepAndCook || parsedCook || domTime || parsedPrep || 0;
 
   const rawCat = Array.isArray(schema.recipeCategory)
     ? schema.recipeCategory[0]

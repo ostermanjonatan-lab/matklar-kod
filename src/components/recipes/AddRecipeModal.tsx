@@ -1,4 +1,5 @@
 ﻿import React, { useState, useMemo } from 'react';
+import { chooseCookingTime } from '../../utils/cookingTime';
 import { estimateDifficulty } from '../../utils/recipeDifficulty';
 import { isCommonPantryStaple } from '../../utils/ingredientParser';
 import type { PageNutrition } from '../../utils/nutrition';
@@ -116,6 +117,8 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       setSubcategories(parsed.subcategory.split(',').map((s: string) => s.trim()).filter(Boolean));
     }
     if (parsed.servings) setServings(parsed.servings);
+    // The time the text gives, or else worked out from the steps
+    const time = chooseCookingTime(parsed.cookingTimeMinutes, parsed.instructions.map((i) => i.text));
     // The page or text says how hard it is, or else the app makes a guess that can be changed
     setDifficulty(
       parsed.difficulty ||
@@ -123,12 +126,10 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
           title: parsed.title,
           ingredients: parsed.ingredients.map((i) => ({ name: i.name, isPantryStaple: isCommonPantryStaple(i.name) })),
           instructions: parsed.instructions,
-          cookingTimeMinutes: parsed.cookingTimeMinutes,
+          cookingTimeMinutes: time,
         })
     );
-    if (parsed.cookingTimeMinutes && parsed.cookingTimeMinutes > 0) {
-      setCookingTimeMinutes(parsed.cookingTimeMinutes);
-    }
+    if (time) setCookingTimeMinutes(time);
     if (parsed.ingredients.length > 0) {
       setIngredientsText(formatIngredientsToText(parsed.ingredients));
     }
@@ -307,13 +308,17 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       setPageNutrition(scraped.nutrition);
       if (scraped.coverImageUrl) setCoverImageUrl(scraped.coverImageUrl);
       if (scraped.servings) setServings(scraped.servings);
+      const scrapedTime = chooseCookingTime(
+        Number(scraped.cookTimeMinutes) > 0 ? Number(scraped.cookTimeMinutes) : Number(scraped.prepTimeMinutes) || 0,
+        scraped.instructions.map((i) => i.text)
+      );
       setDifficulty(
         scraped.difficulty ||
           estimateDifficulty({
             title: scraped.title,
             ingredients: (scraped.ingredients || []).map((i) => ({ name: i.name, isPantryStaple: isCommonPantryStaple(i.name) })),
             instructions: scraped.instructions,
-            cookTimeMinutes: Number(scraped.cookTimeMinutes) || Number(scraped.prepTimeMinutes) || 0,
+            cookTimeMinutes: scrapedTime || 0,
           })
       );
       if (scraped.category) setCategory(scraped.category);
@@ -322,8 +327,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       } else if (scraped.subcategory) {
         setSubcategories(scraped.subcategory.split(',').map((s: string) => s.trim()).filter(Boolean));
       }
-      const scrapedTime = Number(scraped.cookTimeMinutes) > 0 ? Number(scraped.cookTimeMinutes) : (Number(scraped.prepTimeMinutes) || 0);
-      if (scrapedTime > 0) setCookingTimeMinutes(scrapedTime);
+      if (scrapedTime) setCookingTimeMinutes(scrapedTime);
       if (scraped.ingredients.length > 0) {
         setIngredientsText(formatIngredientsToText(scraped.ingredients));
       }
