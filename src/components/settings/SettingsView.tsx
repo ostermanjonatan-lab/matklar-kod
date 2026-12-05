@@ -471,7 +471,7 @@ export const SettingsView: React.FC = () => {
             </button>
           </div>
         </div>
-        <p className="text-xs text-stone-500 pt-1.5">Ett recept öppnas för så många portioner, och kundvagnen på receptkortet handlar för lika många.</p>
+        <p className="text-xs text-stone-500 pt-1.5">Recept öppnas och handlas för så många portioner.</p>
 
         {/* Other settings in the app */}
         <h2 className={sectionHeading}>Inköpslistan</h2>

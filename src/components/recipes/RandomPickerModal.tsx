@@ -12,6 +12,7 @@ import {
   X,
   Clock,
   ArrowRight,
+  ChevronRight,
   UtensilsCrossed,
   Salad,
   CakeSlice,
@@ -393,7 +394,7 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
             </div>
 
             {/* Categories list */}
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[#EBE7DF] border-y border-[#EBE7DF]">
               {CATEGORY_OPTIONS.map((opt) => {
                 const count = getPool(opt.id, maxCookingTime).length;
 
@@ -402,26 +403,16 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => startRoll(opt.id, maxCookingTime)}
-                    className="w-full p-4 rounded-3xl border border-[#EBE7DF] hover:border-[#284235] hover:bg-[#FCFAF5] active:scale-[0.98] transition-all flex items-center justify-between text-left shadow-xs touch-manipulation min-h-[64px]"
+                    className="w-full py-3.5 flex items-center gap-3 text-left touch-manipulation min-h-[52px] hover:bg-[#FCFAF5] active:bg-[#FCFAF5] transition-colors"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-10 h-10 rounded-2xl bg-[#FCFAF5] border border-[#EBE7DF] flex items-center justify-center shrink-0">
-                        {opt.icon}
-                      </div>
-
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-serif font-bold text-base text-stone-900 leading-tight">
-                            {formatRecipeTitle(opt.title)}
-                          </span>
-                          <span className="text-[10px] bg-[#FCFAF5] text-stone-600 font-semibold px-2 py-0.5 rounded-full border border-[#EBE7DF] whitespace-nowrap shrink-0">
-                            {count} st
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <ArrowRight className="w-4 h-4 text-stone-400 shrink-0 ml-2" />
+                    <span className="shrink-0">{opt.icon}</span>
+                    <span className="flex-1 min-w-0 text-[15px] font-semibold text-stone-900">
+                      {formatRecipeTitle(opt.title)}
+                    </span>
+                    <span className="text-xs text-stone-500 tabular-nums whitespace-nowrap">
+                      {count} recept
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
                   </button>
                 );
               })}
