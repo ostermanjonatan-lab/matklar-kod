@@ -11,6 +11,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.234',
+    date: '2026-12-05',
+    items: [
+      'Rutan om att lägga appen på hemskärmen visar appens ikon och namn, och när den stängs kommer den inte tillbaka på en månad.',
+      'Instruktionen för att lägga appen på hemskärmen på iPhone är kortare och tydligare.',
+      'Kategorierna i Slumpa visas som en vanlig lista.',
+    ],
+  },
+  {
     version: '1.0.233',
     date: '2026-12-05',
     items: [
