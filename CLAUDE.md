@@ -5,7 +5,7 @@ Svensk app för recept, veckoplan och inköpslista. React, TypeScript och Vite, 
 ## Arbetssätt
 
 - Svara på svenska. Användaren testar på telefon, så beskriv ändringar i vardagliga ord.
-- Versionen höjs bara när ändringar läggs ut på `main`, en gång per utläggning och inte vid varje ändring på grenen. Höj den då i `src/version.ts` och `package.json`, och samla det användaren märker under den versionen i `src/data/changelog.ts`, som visas under Nyheter. Om grenen redan har en högre version än `main` som inte är utlagd används den.
+- Versionen höjs bara när ändringar läggs ut på `main`, en gång per utläggning och inte vid varje ändring på grenen. Höj den då i `src/version.ts` och `package.json`, och beskriv det användaren märker i `src/data/changelog.ts`, som visas under Nyheter. Där finns en post per dag: en kort text och den senaste versionen den dagen. Läggs en ny version ut samma dag ändras dagens post (version och text) i stället för att en ny läggs till. Om grenen redan har en högre version än `main` som inte är utlagd används den.
 - Typkontroll: `npx tsc -p tsconfig.app.json --noEmit`. Före utläggning på `main`: kör `npm run build`, som Vercel gör. Den kontrollerar också `vite.config.ts` (med andra regler, t.ex. filändelse på importer), vilket appens typkontroll inte gör.
 - Tolkningen av inklistrad recepttext kontrolleras mot 27 recepttexter med `npx tsx scripts/check-recipe-parser.ts`. Kör den när `parseRawRecipeText` ändras, och lägg till nya texter i `scripts/recipe-parser-cases.ts` när ett recept tolkas fel.
 - Sökningen på startskärmen (ord, OCH/AND, ELLER/OR och parenteser, `src/utils/recipeSearch.ts`) kontrolleras med `npx tsx scripts/check-recipe-search.ts`. Kör den när sökningen ändras.
