@@ -25,6 +25,7 @@ import {
   Heart,
   LayoutGrid,
   List,
+  GalleryVertical,
 } from 'lucide-react';
 
 
@@ -55,6 +56,17 @@ const BATCH_INCREMENT = 18;
 const VIEW_KEY = 'matklar_recipe_view';
 /** The rows in the list view: one column on a phone, more beside each other on wider screens */
 const LIST_CLASS = 'border-t border-[#EBE7DF] md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-x-8';
+const CARDS_CLASS = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6';
+/** The grid: two square photos side by side on a phone, more on wider screens */
+const GRID_CLASS = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-5';
+
+type RecipeView = 'cards' | 'grid' | 'list';
+/** The button shows the next view: big cards, then grid, then list */
+const NEXT_VIEW: Record<RecipeView, { view: RecipeView; label: string }> = {
+  cards: { view: 'grid', label: 'Visa som rutnät' },
+  grid: { view: 'list', label: 'Visa som lista' },
+  list: { view: 'cards', label: 'Visa som stora kort' },
+};
 
 export const RecipeList: React.FC = () => {
   const {
@@ -81,22 +93,25 @@ export const RecipeList: React.FC = () => {
 
   // Category, filters and sorting are remembered on this phone, also when the app is closed
   const [selectedCategory, setSelectedCategory] = useStoredState<string>('matklar_recipes_category', 'Alla');
-  // Big cards with the photo, or low rows with a small photo. Remembered on this phone.
-  const [compact, setCompact] = useState<boolean>(() => {
+  // Big cards with the photo, a grid of small photos, or low rows with a small photo. Remembered on this phone.
+  const [view, setView] = useState<RecipeView>(() => {
     try {
-      return localStorage.getItem(VIEW_KEY) === 'list';
+      const saved = localStorage.getItem(VIEW_KEY);
+      return saved === 'list' || saved === 'grid' ? saved : 'cards';
     } catch {
-      return false;
+      return 'cards';
     }
   });
+  const compact = view === 'list';
   const toggleView = () => {
-    setCompact((c) => {
+    setView((v) => {
+      const next = NEXT_VIEW[v].view;
       try {
-        localStorage.setItem(VIEW_KEY, c ? 'cards' : 'list');
+        localStorage.setItem(VIEW_KEY, next);
       } catch {
         // ignore
       }
-      return !c;
+      return next;
     });
   };
   const [selectedSubcategories, setSelectedSubcategories] = useStoredState<string[]>(
@@ -781,10 +796,16 @@ export const RecipeList: React.FC = () => {
               type="button"
               onClick={toggleView}
               className="w-9 h-9 -mr-2 flex items-center justify-center text-stone-600 hover:text-stone-900 touch-manipulation"
-              aria-label={compact ? 'Visa som stora kort' : 'Visa som lista'}
-              title={compact ? 'Visa som stora kort' : 'Visa som lista'}
+              aria-label={NEXT_VIEW[view].label}
+              title={NEXT_VIEW[view].label}
             >
-              {compact ? <LayoutGrid className="w-4 h-4" /> : <List className="w-4 h-4" />}
+              {NEXT_VIEW[view].view === 'grid' ? (
+                <LayoutGrid className="w-4 h-4" />
+              ) : NEXT_VIEW[view].view === 'list' ? (
+                <List className="w-4 h-4" />
+              ) : (
+                <GalleryVertical className="w-4 h-4" />
+              )}
             </button>
           </div>
         </div>
@@ -804,8 +825,17 @@ export const RecipeList: React.FC = () => {
                 </div>
               ))}
             </div>
+          ) : view === 'grid' ? (
+            <div className={GRID_CLASS} aria-label="Hämtar recepten" role="status">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="space-y-2">
+                  <span className="skeleton block aspect-square w-full rounded-xl" />
+                  <span className="skeleton block h-4 w-3/4 rounded" />
+                </div>
+              ))}
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6" aria-label="Hämtar recepten" role="status">
+            <div className={CARDS_CLASS} aria-label="Hämtar recepten" role="status">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="relative aspect-[16/9] md:aspect-[1/1] w-full rounded-2xl overflow-hidden">
                   <span className="skeleton absolute inset-0 block" />
@@ -815,13 +845,14 @@ export const RecipeList: React.FC = () => {
           )
         ) : sortedAndFilteredRecipes.length > 0 ? (
           <div className="space-y-4">
-            <div className={compact ? LIST_CLASS : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6'}>
+            <div className={view === 'list' ? LIST_CLASS : view === 'grid' ? GRID_CLASS : CARDS_CLASS}>
               {visibleRecipes.map((recipe, index) => (
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
                   compact={compact}
-                  priority={index < (compact ? 8 : 2)}
+                  grid={view === 'grid'}
+                  priority={index < (view === 'list' ? 8 : view === 'grid' ? 6 : 2)}
                   onClick={handleSelectRecipe}
                   onToggleFavorite={handleToggleFavorite}
                   onShareRecipe={handleShareRecipe}

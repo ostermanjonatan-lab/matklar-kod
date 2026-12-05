@@ -21,12 +21,14 @@ interface RecipeCardProps {
   isInShoppingList?: boolean;
   /** A low row with a small photo to the left and the text to the right */
   compact?: boolean;
+  /** A square photo with the name below it, for the grid */
+  grid?: boolean;
   /** One of the first cards on the screen: its picture is fetched before the others */
   priority?: boolean;
 }
 
 export const RecipeCard = React.memo<RecipeCardProps>(
-  ({ recipe, onClick, onToggleFavorite, onAddToShoppingList, isInShoppingList, compact, priority }) => {
+  ({ recipe, onClick, onToggleFavorite, onAddToShoppingList, isInShoppingList, compact, grid, priority }) => {
     // Only access context if onToggleFavorite was not provided by parent
     const recipesContext = useRecipes();
     const toggleFav = onToggleFavorite || recipesContext.toggleFavorite;
@@ -190,6 +192,53 @@ export const RecipeCard = React.memo<RecipeCardProps>(
       );
     }
 
+    if (grid) {
+      return (
+        <div onClick={handleCardClick} className="group min-w-0 cursor-pointer">
+          <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-stone-100 active:scale-[0.985] transition-transform">
+            <FadeImage
+              src={recipe.coverImageUrl} style={coverFocusStyle(recipe.coverFocus)}
+              alt=""
+              size="tile"
+              priority={priority}
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/25 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
+            <button
+              type="button"
+              onClick={handleHeartClick}
+              className="absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-white active:scale-110 transition-transform touch-manipulation drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]"
+              aria-label={recipe.isFavorite ? 'Ta bort favorit' : 'Lägg till som favorit'}
+            >
+              <Heart className={`w-[18px] h-[18px] ${recipe.isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onClick={handleShoppingClick}
+              className="absolute bottom-0 right-0 w-11 h-11 flex items-center justify-center text-white active:scale-110 transition-transform touch-manipulation drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]"
+              aria-label={cartLabel}
+            >
+              {addedToCart ? <Check className="w-[18px] h-[18px] stroke-[2.5]" /> : <ShoppingCart className="w-[18px] h-[18px]" />}
+              {isInShoppingList && !addedToCart && (
+                <span className="absolute top-2.5 right-2 w-2 h-2 bg-emerald-400 rounded-full" />
+              )}
+            </button>
+          </div>
+          <h3 className="mt-1.5 font-serif text-[15px] font-bold text-stone-900 leading-snug line-clamp-2">
+            {formatRecipeTitle(recipe.title)}
+          </h3>
+          <p className="mt-0.5 text-xs leading-4 h-4 text-stone-500 flex flex-wrap overflow-hidden">
+            {renderMeta(false, true)}
+          </p>
+        </div>
+      );
+    }
+
     return (
       <div
         onClick={handleCardClick}
@@ -267,6 +316,7 @@ export const RecipeCard = React.memo<RecipeCardProps>(
       prevProps.onAddToShoppingList === nextProps.onAddToShoppingList &&
       prevProps.isInShoppingList === nextProps.isInShoppingList &&
       prevProps.compact === nextProps.compact &&
+      prevProps.grid === nextProps.grid &&
       prevProps.recipe.difficulty === nextProps.recipe.difficulty
     );
   }
