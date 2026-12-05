@@ -10,32 +10,13 @@ import { DIFFICULTY_LABELS } from '../../utils/recipeDifficulty';
 import type { Recipe } from '../../types/recipe';
 import { getRecipeSubcategories } from '../../types/recipe';
 import { categoryLabel, DIETARY_SUBCATEGORIES } from '../../data/categories';
-import { addDaysISO, dayNameForDate, formatDayMonth, todayISO } from '../../utils/mealPlanDates';
 
-/** "I dag", "I morgon" or "Lördag 7 nov" */
-function upcomingDayLabel(dateStr: string): string {
-  const today = todayISO();
-  if (dateStr === today) return 'I dag';
-  if (dateStr === addDaysISO(today, 1)) return 'I morgon';
-  return `${dayNameForDate(dateStr)} ${formatDayMonth(dateStr)}`;
-}
 import { useRecipes } from '../../context/RecipeContext';
 import {
-  Heart,
   Clock,
   ExternalLink,
   Check,
-  CheckCircle2,
-  Circle,
-  Play,
-  X,
-  ChevronDown,
-  Share2,
-  Sun,
   ShoppingCart,
-  Minus,
-  Plus,
-  Pencil,
 } from 'lucide-react';
 import { PortionScaler } from './PortionScaler';
 import { coverFocusStyle } from '../../utils/coverFocus';
@@ -46,13 +27,19 @@ import { useModalBackHandler } from '../../hooks/useModalBackHandler';
 import { PantryChoiceDialog, needsAddChoice } from './PantryChoiceDialog';
 import { SwapIngredientSheet } from './SwapIngredientSheet';
 import { useIngredientSwaps, applySwaps } from '../../utils/ingredientSwaps';
-import { scaleIngredientAmount, formatAmount, formatCookingTime, capitalizeFirst, formatUnit, formatIngredientName, formatRecipeTitle } from '../../utils/formatters';
-import { splitTextIntoTimerSegments } from '../../utils/timerParser';
+import { scaleIngredientAmount, formatAmount, formatCookingTime, formatUnit, formatIngredientName, formatRecipeTitle } from '../../utils/formatters';
 import { ShareRecipeSheet } from '../share/ShareRecipeSheet';
 import { useTimer } from '../../context/TimerContext';
 import { TimerBar } from '../timer/TimerBar';
 import { useWakeLock } from '../../utils/wakeLock';
 import { useStoredState } from '../../hooks/useStoredState';
+import { RecipeDetailHeader } from './detail/RecipeDetailHeader';
+import { IngredientList } from './detail/IngredientList';
+import { RecipeNotes } from './detail/RecipeNotes';
+import { RecipeActions } from './detail/RecipeActions';
+import { RecipeSteps } from './detail/RecipeSteps';
+import { AddToDaySheet } from './detail/AddToDaySheet';
+import { upcomingDayLabel } from './detail/dayLabel';
 
 interface RecipeDetailProps {
   recipe: Recipe;
@@ -63,116 +50,6 @@ interface RecipeDetailProps {
   hidden?: boolean;
 }
 
-/** "30 sek", "10 min", "1 min 30 sek" or "1 tim 30 min" for a timer button. */
-function shortDuration(minutes: number): string {
-  const total = Math.round(minutes * 60);
-  if (total < 60) return `${total} sek`;
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const sec = total % 60;
-  if (h > 0) return m > 0 ? `${h} tim ${m} min` : `${h} tim`;
-  return sec > 0 ? `${m} min ${sec} sek` : `${m} min`;
-}
-
-/** The timers in a step, each length once, in the order they are written. */
-function stepTimers(segments: ReturnType<typeof splitTextIntoTimerSegments>) {
-  const seen = new Set<string>();
-  const result: { minutes: number; maxMinutes?: number; label: string }[] = [];
-  for (const seg of segments) {
-    // seconds is exact. minutes is rounded up to whole minutes for times in seconds.
-    const minutes = seg.timer ? (seg.timer.seconds > 0 ? seg.timer.seconds / 60 : seg.timer.minutes) : 0;
-    const maxMinutes = seg.timer?.maxSeconds ? seg.timer.maxSeconds / 60 : undefined;
-    const key = `${minutes}-${maxMinutes ?? ''}`;
-    if (seg.timer && !seen.has(key)) {
-      seen.add(key);
-      result.push({ minutes, maxMinutes, label: seg.timer.label });
-    }
-  }
-  return result;
-}
-
-/** "10–20 min", "1–2 tim" or "30–45 sek" for a timer button */
-function rangeDuration(min: number, max: number): string {
-  const a = shortDuration(min);
-  const b = shortDuration(max);
-  const [aNum, aUnit] = a.split(' ');
-  const [bNum, bUnit] = b.split(' ');
-  return a.split(' ').length === 2 && b.split(' ').length === 2 && aUnit === bUnit ? `${aNum}–${bNum} ${bUnit}` : `${a}–${b}`;
-}
-
-/**
- * A timer for a range in a step ("ca 10-20 min"): opens a row where the time is chosen with
- * − and + between the two, starting in the middle.
- */
-const RangeTimer: React.FC<{ min: number; max: number; label: string; onStart: (minutes: number, label: string) => void }> = ({
-  min,
-  max,
-  label,
-  onStart,
-}) => {
-  const span = (max - min) * 60;
-  const step = (span <= 60 ? 5 : span <= 900 ? 60 : 300) / 60;
-  const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState(() => Math.min(max, min + Math.round((max - min) / 2 / step) * step));
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen(true);
-        }}
-        className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-[#284235] touch-manipulation"
-      >
-        <Play className="w-3.5 h-3.5 fill-current" />
-        Starta timer {rangeDuration(min, max)}
-      </button>
-    );
-  }
-  const change = (delta: number) => setChosen((c) => Math.min(max, Math.max(min, Math.round((c + delta) * 60) / 60)));
-  return (
-    <div className="flex items-center gap-2 min-h-[44px]" onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        onClick={() => change(-step)}
-        disabled={chosen <= min}
-        aria-label="Kortare tid"
-        className="w-9 h-9 rounded-xl bg-white border border-[#EBE7DF] flex items-center justify-center text-stone-700 disabled:opacity-40 touch-manipulation"
-      >
-        <Minus className="w-4 h-4" />
-      </button>
-      <span className="min-w-[4.5rem] text-center text-sm font-semibold tabular-nums text-stone-900">{shortDuration(chosen)}</span>
-      <button
-        type="button"
-        onClick={() => change(step)}
-        disabled={chosen >= max}
-        aria-label="Längre tid"
-        className="w-9 h-9 rounded-xl bg-white border border-[#EBE7DF] flex items-center justify-center text-stone-700 disabled:opacity-40 touch-manipulation"
-      >
-        <Plus className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          onStart(chosen, `${shortDuration(chosen)} (${label})`);
-          setOpen(false);
-        }}
-        className="ml-1 inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#284235] text-white text-sm font-semibold touch-manipulation"
-      >
-        <Play className="w-3.5 h-3.5 fill-current" />
-        Starta
-      </button>
-      <button
-        type="button"
-        onClick={() => setOpen(false)}
-        aria-label="Stäng"
-        className="w-9 h-9 flex items-center justify-center text-stone-500 touch-manipulation"
-      >
-        <X className="w-4 h-4" />
-      </button>
-    </div>
-  );
-};
 
 export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecipe, onBack, onMinimize, hidden = false }) => {
   const {
@@ -589,86 +466,7 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
           />
         )}
 
-        <div className="bg-[#FCFAF5]/95 backdrop-blur-md px-4 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top,0px))] sm:pt-3 pb-3 border-b border-[#EBE7DF] flex items-center justify-between shrink-0 z-20">
-          <button
-            type="button"
-            onClick={onBack}
-            className="w-10 h-10 rounded-full bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-90 flex items-center justify-center text-stone-700 shadow-xs transition-all touch-manipulation cursor-pointer"
-            aria-label="Stäng recept"
-            title="Stäng recept (Esc)"
-          >
-            <X className="w-5 h-5 stroke-[2.2]" />
-          </button>
-
-          {onMinimize && (
-            <button
-              type="button"
-              onClick={onMinimize}
-              className="w-10 h-10 ml-2 mr-auto rounded-full bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-90 flex items-center justify-center text-stone-700 shadow-xs transition-all touch-manipulation cursor-pointer"
-              aria-label="Minimera receptet"
-              title="Minimera receptet"
-            >
-              <ChevronDown className="w-5 h-5 stroke-[2.2]" />
-            </button>
-          )}
-
-          <div className="flex items-center gap-2">
-            {isWakeLockSupported && (
-              <button
-                type="button"
-                onClick={handleToggleWakeLock}
-                className={`w-10 h-10 rounded-full border active:scale-90 flex items-center justify-center shadow-xs transition-all touch-manipulation cursor-pointer ${
-                  isLocked
-                    ? 'bg-amber-100 border-amber-300 text-amber-800'
-                    : 'bg-white border-[#EBE7DF] hover:bg-stone-50 text-stone-700'
-                }`}
-                aria-label={isLocked ? 'Skärmen hålls vaken (klicka för att stänga av)' : 'Håll skärmen vaken'}
-                title={isLocked ? 'Skärmen hålls vaken (aktiv)' : 'Håll skärmen vaken under matlagning'}
-              >
-                <Sun className={`w-4 h-4 transition-transform ${isLocked ? 'scale-110 text-amber-700 fill-amber-300' : ''}`} />
-              </button>
-            )}
-
-            {/* Edit the recipe, the same as Redigera receptet further down */}
-            <button
-              type="button"
-              onClick={() => setIsEditingRecipe(true)}
-              className="w-10 h-10 rounded-full bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-90 flex items-center justify-center text-stone-700 shadow-xs transition-all touch-manipulation cursor-pointer"
-              aria-label="Redigera receptet"
-              title="Redigera receptet"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleShareRecipe}
-              className="w-10 h-10 rounded-full bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-90 flex items-center justify-center text-stone-700 shadow-xs transition-all touch-manipulation cursor-pointer"
-              aria-label="Dela receptet"
-              title="Dela receptet"
-            >
-              {copiedRecently ? (
-                <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
-              ) : (
-                <Share2 className="w-4 h-4" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleFavorite(recipe.id)}
-              className="w-10 h-10 rounded-full bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-90 flex items-center justify-center text-stone-700 shadow-xs transition-all touch-manipulation cursor-pointer"
-              aria-label="Favoritmarkera"
-              title={recipe.isFavorite ? 'Ta bort favorit' : 'Favoritmarkera'}
-            >
-              <Heart
-                className={`w-4 h-4 transition-colors ${
-                  recipe.isFavorite ? 'fill-rose-500 text-rose-500 scale-110' : 'text-stone-700'
-                }`}
-              />
-            </button>
-          </div>
-        </div>
+        <RecipeDetailHeader onBack={onBack} onMinimize={onMinimize} isWakeLockSupported={isWakeLockSupported} handleToggleWakeLock={handleToggleWakeLock} isLocked={isLocked} setIsEditingRecipe={setIsEditingRecipe} handleShareRecipe={handleShareRecipe} copiedRecently={copiedRecently} toggleFavorite={toggleFavorite} recipe={recipe} />
 
         {wakeLockToast && <Toast message={wakeLockToast} />}
 
@@ -798,312 +596,20 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
               />
             </div>
 
-        <div className="bg-white rounded-3xl border border-[#EBE7DF] shadow-xs overflow-hidden divide-y divide-[#EBE7DF]/70 w-full">
-          {shownRecipe.ingredients.map((ing, idx) => {
-            const isChecked = !!checkedIngredients[idx];
-            const swappedFrom = swappedIndexes.has(idx) ? recipe.ingredients[idx].name : null;
-            const scaledAmount = scaleIngredientAmount(ing.amount, recipe.servings, servings);
-            const formattedAmountStr = formatAmount(scaledAmount);
-            // A new part of the recipe ("Chilimajonnäs") starts with its heading
-            const section = ing.section || undefined;
-            const startsSection = section !== (shownRecipe.ingredients[idx - 1]?.section || undefined);
-            const heading = startsSection && (section || idx > 0) ? section || 'Övrigt' : null;
-
-            return (
-              <React.Fragment key={idx}>
-              {heading && (
-                <div className="px-4 pt-4 pb-1.5 bg-[#FCFAF5]">
-                  <h3 className="font-serif font-bold text-[15px] text-stone-900 leading-snug">{heading}</h3>
-                </div>
-              )}
-              <div
-                onClick={() => {
-                  if (ingredientPressRef.current?.fired) {
-                    ingredientPressRef.current = null;
-                    return;
-                  }
-                  toggleIngredientCheck(idx);
-                }}
-                onPointerDown={(e) => startIngredientPress(idx, e)}
-                onPointerMove={moveIngredientPress}
-                onPointerUp={endIngredientPress}
-                onPointerCancel={endIngredientPress}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  endIngredientPress();
-                  setSwapTarget(idx);
-                }}
-                className={`px-4 py-3.5 flex items-center justify-between cursor-pointer transition-colors active:bg-stone-50 touch-manipulation w-full gap-3 ${
-                  isChecked ? 'bg-stone-50/60 text-stone-400' : 'text-stone-900 hover:bg-stone-50/40'
-                }`}
-                style={{ minHeight: '52px' }}
-              >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <button
-                    type="button"
-                    className="shrink-0 text-stone-400 hover:text-emerald-700 transition-colors w-6 h-6 flex items-center justify-center"
-                    aria-label={isChecked ? 'Markera som ej klar' : 'Markera som klar'}
-                  >
-                    {isChecked ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#284235] fill-emerald-100" />
-                    ) : (
-                      <Circle className="w-5 h-5 text-stone-300" />
-                    )}
-                  </button>
-
-                  <div className="min-w-0 flex-1">
-                    <span
-                      className={`text-sm font-medium block leading-snug break-words ${
-                        isChecked ? 'line-through text-stone-400' : 'text-stone-900'
-                      }`}
-                    >
-                      {capitalizeFirst(formatIngredientName(ing.name, scaledAmount, ing.unit))}
-                    </span>
-                    {swappedFrom && (
-                      <span className="flex items-center gap-2 text-xs text-stone-500 mt-0.5 min-w-0">
-                        <span className="truncate">I stället för {swappedFrom.toLowerCase()}</span>
-                        <button
-                          type="button"
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeSwap(idx);
-                          }}
-                          className="font-semibold text-[#284235] shrink-0 touch-manipulation"
-                        >
-                          Ångra
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <span
-                    className={`text-sm font-bold tabular-nums whitespace-nowrap ${
-                      isChecked ? 'text-stone-400 line-through' : 'text-[#284235]'
-                    }`}
-                  >
-                    {formattedAmountStr ? `${formattedAmountStr} ${formatUnit(ing.unit, scaledAmount)}`.trim() : (ing.unit || '')}
-                  </span>
-                </div>
-              </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
+        <IngredientList shownRecipe={shownRecipe} checkedIngredients={checkedIngredients} swappedIndexes={swappedIndexes} recipe={recipe} servings={servings} ingredientPressRef={ingredientPressRef} toggleIngredientCheck={toggleIngredientCheck} startIngredientPress={startIngredientPress} moveIngredientPress={moveIngredientPress} endIngredientPress={endIngredientPress} setSwapTarget={setSwapTarget} removeSwap={removeSwap} />
 
             </div>
 
         <div data-scroll-column className="space-y-5 lg:overflow-y-auto lg:overscroll-contain lg:p-5 lg:pl-6 lg:border-l lg:border-[#EBE7DF]">
-          <div>
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <h2 className="font-serif text-lg font-bold text-stone-900">Gör så här</h2>
-              {Object.values(stepMentions).some((list) => list.length > 0) && (
-                <button
-                  type="button"
-                  onClick={() => setShowStepAmounts((v) => !v)}
-                  aria-pressed={!showStepAmounts}
-                  className="text-xs font-semibold text-[#284235] min-h-[36px] px-1 touch-manipulation"
-                >
-                  {showStepAmounts ? 'Dölj mängder' : 'Visa mängder'}
-                </button>
-              )}
-            </div>
+          <RecipeSteps stepMentions={stepMentions} setShowStepAmounts={setShowStepAmounts} showStepAmounts={showStepAmounts} recipe={recipe} completedSteps={completedSteps} toggleStepComplete={toggleStepComplete} mentionAmount={mentionAmount} handleStartInlineTimer={handleStartInlineTimer} />
 
-          <ol className="w-full divide-y divide-[#EBE7DF] border-y border-[#EBE7DF]">
-            {recipe.instructions.map((inst) => {
-              const isStepDone = !!completedSteps[inst.stepNumber];
-              const segments = splitTextIntoTimerSegments(inst.text);
-
-              return (
-                <li
-                  key={inst.stepNumber}
-                  onClick={() => toggleStepComplete(inst.stepNumber)}
-                  className="py-3.5 cursor-pointer touch-manipulation w-full"
-                >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <div
-                      className={`w-6 pt-px font-serif font-bold text-base leading-snug shrink-0 tabular-nums ${
-                        isStepDone ? 'text-[#284235]' : 'text-stone-400'
-                      }`}
-                    >
-                      {isStepDone ? <Check className="w-4 h-4 mt-0.5 stroke-[3]" aria-label="Klart" /> : inst.stepNumber}
-                    </div>
-
-                    <div
-                      className={`text-sm leading-relaxed flex-1 min-w-0 ${
-                        isStepDone ? 'line-through text-stone-400' : 'text-stone-800'
-                      }`}
-                    >
-                      {(() => {
-                        // Each ingredient's amount is shown the first time it is named in the step
-                        const seen = new Set<number>();
-                        const mentions = (stepMentions[inst.stepNumber] || []).filter((m) => {
-                          const fresh = m.ingredients.filter((i) => !seen.has(i));
-                          fresh.forEach((i) => seen.add(i));
-                          return fresh.length > 0;
-                        });
-                        let offset = 0;
-                        return segments.map((seg, sIdx) => {
-                          const segStart = offset;
-                          offset += seg.text.length;
-                          if (seg.timer) {
-                            return (
-                              <span key={sIdx} className={isStepDone ? '' : 'font-semibold text-stone-900'}>
-                                {seg.text}
-                              </span>
-                            );
-                          }
-                          // Plain text, with the ingredients and their amounts marked out
-                          const parts: React.ReactNode[] = [];
-                          let pos = segStart;
-                          for (const m of mentions) {
-                            if (m.start < pos || m.end > offset) continue;
-                            if (m.start > pos) parts.push(inst.text.slice(pos, m.start));
-                            parts.push(
-                              <span key={`${inst.stepNumber}-${m.start}`} className={isStepDone ? '' : 'font-bold text-[#284235]'}>
-                                {inst.text.slice(m.start, m.end)}
-                                {showStepAmounts && mentionAmount(m.ingredients) && (
-                                  <span> ({mentionAmount(m.ingredients)})</span>
-                                )}
-                              </span>
-                            );
-                            pos = m.end;
-                          }
-                          if (pos < offset) parts.push(inst.text.slice(pos, offset));
-                          return <React.Fragment key={sIdx}>{parts}</React.Fragment>;
-                        });
-                      })()}
-
-                      {!isStepDone && stepTimers(segments).length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-x-4">
-                          {stepTimers(segments).map((t) =>
-                            t.maxMinutes ? (
-                              <RangeTimer key={`${t.minutes}-${t.maxMinutes}`} min={t.minutes} max={t.maxMinutes} label={t.label} onStart={handleStartInlineTimer} />
-                            ) : (
-                            <button
-                              key={t.minutes}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleStartInlineTimer(t.minutes, t.label);
-                              }}
-                              className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-[#284235] touch-manipulation"
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              Starta timer {shortDuration(t.minutes)}
-                            </button>
-                            )
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        <div className="space-y-2 w-full">
-          <div className="flex items-center justify-between">
-            <h2 className="font-serif text-lg font-bold text-stone-900">Anteckningar</h2>
-
-            {!isEditingNotes && (
-              <button
-                type="button"
-                onClick={() => setIsEditingNotes(true)}
-                className="text-sm text-[#284235] font-semibold min-h-[40px] px-1 touch-manipulation shrink-0"
-              >
-                {recipe.notes ? 'Ändra' : 'Skriv anteckning'}
-              </button>
-            )}
-          </div>
-
-          {isEditingNotes ? (
-            <div className="space-y-3 animate-fade-in">
-              <textarea
-                value={notesDraft}
-                onChange={(e) => setNotesDraft(e.target.value)}
-                placeholder="Till exempel mindre salt, eller dubbel sats sås"
-                className="w-full h-24 p-3 bg-[#FCFAF5] border border-[#EBE7DF] rounded-2xl text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235]"
-              />
-              <div className="flex gap-2 justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNotesDraft(recipe.notes || '');
-                    setIsEditingNotes(false);
-                  }}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 touch-manipulation min-h-[44px]"
-                >
-                  Avbryt
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSaveNotes}
-                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#284235] hover:bg-black touch-manipulation min-h-[44px]"
-                >
-                  Spara
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div>
-              {recipe.notes ? (
-                <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-line">{recipe.notes}</p>
-              ) : (
-                <p className="text-sm text-stone-400">Inga anteckningar.</p>
-              )}
-            </div>
-          )}
-
-          {showNotesSavedToast && <Toast message="Anteckningen är sparad för hela hushållet" />}
-        </div>
+        <RecipeNotes isEditingNotes={isEditingNotes} setIsEditingNotes={setIsEditingNotes} recipe={recipe} notesDraft={notesDraft} setNotesDraft={setNotesDraft} handleSaveNotes={handleSaveNotes} showNotesSavedToast={showNotesSavedToast} />
 
         {/* Nutrition, a row that opens and closes */}
         <NutritionPanel recipe={shownRecipe} servings={servings} />
 
         {/* Quick Add to Meal Plan & Edit Recipe Footer Actions */}
-        <div className="pt-2 space-y-2.5 w-full">
-          <button
-            type="button"
-            onClick={handleImageShoppingClick}
-            className="w-full py-4 px-4 rounded-2xl bg-[#284235] hover:bg-black active:scale-[0.98] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all touch-manipulation"
-            style={{ minHeight: '54px' }}
-          >
-            <span>{addedToCart ? 'Tillagt i inköpslistan' : 'Lägg till i inköpslistan'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowMealPlanPicker(true)}
-            className="w-full py-3.5 px-4 rounded-2xl bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-[0.98] text-stone-800 font-semibold text-xs flex items-center justify-center gap-2 transition-all touch-manipulation shadow-xs"
-            style={{ minHeight: '48px' }}
-          >
-            <span>Lägg till i planeraren</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsEditingRecipe(true)}
-            className="w-full py-3.5 px-4 rounded-2xl bg-white border border-[#EBE7DF] hover:bg-stone-50 active:scale-[0.98] text-stone-800 font-semibold text-xs flex items-center justify-center gap-2 transition-all touch-manipulation"
-            style={{ minHeight: '48px' }}
-          >
-            <span>Redigera receptet</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="w-full py-3.5 px-4 rounded-2xl bg-rose-50/70 hover:bg-rose-100/80 border border-rose-200 active:scale-[0.98] text-rose-700 font-semibold text-xs flex items-center justify-center gap-2 transition-all touch-manipulation"
-            style={{ minHeight: '48px' }}
-          >
-            <span>Ta bort recept</span>
-          </button>
-
-        </div>
+        <RecipeActions handleImageShoppingClick={handleImageShoppingClick} addedToCart={addedToCart} setShowMealPlanPicker={setShowMealPlanPicker} setIsEditingRecipe={setIsEditingRecipe} setShowDeleteConfirm={setShowDeleteConfirm} />
 
         {/* Source link if URL */}
         {recipe.sourceUrl && (
@@ -1164,75 +670,7 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
       )}
 
       {showMealPlanPicker && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif font-bold text-lg text-stone-900">
-                Lägg till i planeraren
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowMealPlanPicker(false)}
-                className="w-10 h-10 rounded-full bg-[#FCFAF5] flex items-center justify-center text-stone-600 hover:text-stone-900 transition-colors touch-manipulation"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex rounded-2xl bg-[#FCFAF5] border border-[#EBE7DF] p-1">
-              <button
-                type="button"
-                onClick={() => setMealPlanMealType('dinner')}
-                className={`flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center transition-all ${
-                  mealPlanMealType === 'dinner'
-                    ? 'bg-[#284235] text-white shadow-2xs'
-                    : 'text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                Middag
-              </button>
-              <button
-                type="button"
-                onClick={() => setMealPlanMealType('lunch')}
-                className={`flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center transition-all ${
-                  mealPlanMealType === 'lunch'
-                    ? 'bg-[#284235] text-white shadow-2xs'
-                    : 'text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                Lunch
-              </button>
-            </div>
-
-            <p className="text-xs text-stone-500">
-              Välj dag för {formatRecipeTitle(recipe.title)}.
-            </p>
-
-            <div className="grid grid-cols-1 gap-2">
-              {Array.from({ length: 7 }, (_, i) => addDaysISO(todayISO(), i)).map((dateStr) => {
-                const planned = getMealPlanForDate(dateStr);
-                const plannedId = mealPlanMealType === 'dinner' ? planned?.dinnerRecipeId : planned?.lunchRecipeId;
-                const plannedCustom = mealPlanMealType === 'dinner' ? planned?.customDinner : planned?.customLunch;
-                const plannedRecipe = plannedId ? recipes.find((r) => r.id === plannedId) : undefined;
-                const plannedText = plannedRecipe ? formatRecipeTitle(plannedRecipe.title) : plannedCustom?.trim();
-                return (
-                  <button
-                    key={dateStr}
-                    type="button"
-                    onClick={() => handleAddToDay(dateStr)}
-                    className="py-2.5 px-4 rounded-2xl border border-[#EBE7DF] hover:border-[#284235] hover:bg-emerald-50/40 text-left text-sm text-stone-900 flex items-center justify-between gap-3 transition-colors touch-manipulation"
-                    style={{ minHeight: '52px' }}
-                  >
-                    <span className="font-semibold shrink-0">{upcomingDayLabel(dateStr)}</span>
-                    <span className="text-xs text-stone-500 truncate">
-                      {plannedText ? `Ersätter ${plannedText}` : 'Ledig'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <AddToDaySheet setShowMealPlanPicker={setShowMealPlanPicker} setMealPlanMealType={setMealPlanMealType} mealPlanMealType={mealPlanMealType} recipe={recipe} getMealPlanForDate={getMealPlanForDate} recipes={recipes} handleAddToDay={handleAddToDay} />
       )}
 
       {/* The running kitchen timer */}
