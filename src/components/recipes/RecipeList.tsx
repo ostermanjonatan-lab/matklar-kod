@@ -67,6 +67,11 @@ const NEXT_VIEW: Record<RecipeView, { view: RecipeView; label: string }> = {
   grid: { view: 'list', label: 'Visa som lista' },
   list: { view: 'cards', label: 'Visa som stora kort' },
 };
+/** On wide screens the cards already stand several to a row, so there is no grid there */
+const NEXT_VIEW_WIDE: Record<RecipeView, { view: RecipeView; label: string }> = {
+  ...NEXT_VIEW,
+  cards: { view: 'list', label: 'Visa som lista' },
+};
 
 export const RecipeList: React.FC = () => {
   const {
@@ -94,7 +99,7 @@ export const RecipeList: React.FC = () => {
   // Category, filters and sorting are remembered on this phone, also when the app is closed
   const [selectedCategory, setSelectedCategory] = useStoredState<string>('matklar_recipes_category', 'Alla');
   // Big cards with the photo, a grid of small photos, or low rows with a small photo. Remembered on this phone.
-  const [view, setView] = useState<RecipeView>(() => {
+  const [storedView, setView] = useState<RecipeView>(() => {
     try {
       const saved = localStorage.getItem(VIEW_KEY);
       return saved === 'list' || saved === 'grid' ? saved : 'cards';
@@ -102,10 +107,21 @@ export const RecipeList: React.FC = () => {
       return 'cards';
     }
   });
+  const [isWide, setIsWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 768px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(min-width: 768px)');
+    if (!mq) return;
+    const update = () => setIsWide(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  // The grid chosen on a phone shows as cards on a wide screen (the choice for the phone is kept)
+  const view: RecipeView = isWide && storedView === 'grid' ? 'cards' : storedView;
+  const nextView = (isWide ? NEXT_VIEW_WIDE : NEXT_VIEW)[view];
   const compact = view === 'list';
   const toggleView = () => {
-    setView((v) => {
-      const next = NEXT_VIEW[v].view;
+    setView(() => {
+      const next = nextView.view;
       try {
         localStorage.setItem(VIEW_KEY, next);
       } catch {
@@ -796,12 +812,12 @@ export const RecipeList: React.FC = () => {
               type="button"
               onClick={toggleView}
               className="w-9 h-9 -mr-2 flex items-center justify-center text-stone-600 hover:text-stone-900 touch-manipulation"
-              aria-label={NEXT_VIEW[view].label}
-              title={NEXT_VIEW[view].label}
+              aria-label={nextView.label}
+              title={nextView.label}
             >
-              {NEXT_VIEW[view].view === 'grid' ? (
+              {nextView.view === 'grid' ? (
                 <LayoutGrid className="w-4 h-4" />
-              ) : NEXT_VIEW[view].view === 'list' ? (
+              ) : nextView.view === 'list' ? (
                 <List className="w-4 h-4" />
               ) : (
                 <GalleryVertical className="w-4 h-4" />
