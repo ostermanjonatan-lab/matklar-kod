@@ -21,7 +21,6 @@ import {
   Shuffle,
   RotateCcw
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { formatCookingTime, formatRecipeTitle, recipeMinutes } from '../../utils/formatters';
 import { coverFocusStyle } from '../../utils/coverFocus';
 import { FadeImage } from '../layout/FadeImage';
@@ -238,17 +237,6 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
         setDisplayedRecipe(target);
         setSeenRecipeIds(nextSeen);
         setIsRolling(false);
-
-        // Confetti celebration
-        try {
-          confetti({
-            particleCount: 50,
-            spread: 60,
-            origin: { y: 0.6 },
-          });
-        } catch {
-          // ignore
-        }
       } else {
         setDisplayedRecipe(getRandomItem(activePool));
       }
