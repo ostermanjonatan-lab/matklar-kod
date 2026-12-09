@@ -14,6 +14,8 @@ const LETTER = 'a-zåäöéèêëüæøñçáàâíìîïóòôúùûœ';
 const COMPOUND_TAILS = [
   'lårfiléer', 'lårfilé', 'filéer', 'filé', 'bröst', 'klubbor', 'vingar', 'lår', 'klyftor', 'klyfta', 'skivor', 'skiva',
   'bitar', 'tärningar', 'kuber', 'blad', 'kvistar', 'stjälkar', 'stänger', 'flakes', 'ost', 'rygg', 'nöt', 'huvuden', 'huvud',
+  // "chilifrukt" is "chilin" in the steps
+  'frukter', 'frukt',
 ];
 
 // Ingredients the steps usually call by a shorter word, e.g. "spaghetti" is "pastan"
@@ -185,8 +187,9 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
         if (/^(at|ad|ade|ades)$/.test(rest)) continue;
         // Skip compounds that name something else, e.g. "pastavattnet", "vattenbad"
         if (/^(vatten|vattn|bad|röra)/.test(rest)) continue;
-        // "Salta" is the verb, not the salt
+        // "Salta" and "peppra" are the verbs, not the salt and the pepper
         if (key === 'salt' && rest === 'a') continue;
+        if (key === 'pepp' && /^ra(r|t|d)?$/.test(rest)) continue;
         // A describing word built on the name, e.g. "ostgratinerade", "smörstekt", is not the ingredient
         if (rest.length > 4 && /(ade|ad|at|stekt|kokt|bakad|bakade|rostad|rostade)$/.test(rest)) continue;
         // Nor is another dish or thing named after it, e.g. "tomatsalsa", "lökringar". A word ending
@@ -220,6 +223,15 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
     const prev = result[result.length - 1];
     if (prev && m.start < prev.end) continue;
     m.ingredients = narrowByNumber(lower.slice(m.start, m.end), dedupe(m.ingredients.sort((a, b) => a - b), ingredients), ingredients);
+    m.ingredients = narrowByWordBefore(lower, m.start, m.ingredients, ingredients);
+    // "Strimla de soltorkade tomaterna ... Fräs tomaterna": the same word later in the step
+    // means the ones already named
+    if (m.ingredients.length > 1) {
+      const earlier = result.find(
+        (r) => r.ingredients.length > 0 && r.ingredients.length < m.ingredients.length && r.ingredients.every((i) => m.ingredients.includes(i)),
+      );
+      if (earlier) m.ingredients = [...earlier.ingredients];
+    }
     result.push(m);
   }
   return narrowBySection(lower, result, ingredients);
@@ -281,6 +293,20 @@ function dedupe(indexes: number[], ingredients: Ingredient[]): number[] {
     seen.add(key);
     return true;
   });
+}
+
+/**
+ * When a word fits several ingredients, a describing word before it can tell which:
+ * "de soltorkade tomaterna" are the sun-dried tomatoes, not the cherry tomatoes.
+ * Kept as it is when the word before is in all of their names or in none.
+ */
+function narrowByWordBefore(text: string, start: number, indexes: number[], ingredients: Ingredient[]): number[] {
+  if (indexes.length < 2) return indexes;
+  const before = text.slice(0, start).match(new RegExp(`([${LETTER}]+)[^${LETTER}]*$`));
+  if (!before || before[1].length < 4) return indexes;
+  const word = stem(before[1]);
+  const keep = indexes.filter((idx) => (ingredients[idx].name || '').toLowerCase().includes(word));
+  return keep.length > 0 && keep.length < indexes.length ? keep : indexes;
 }
 
 const PLURAL_WORD = /(orna|erna|arna|or|er|ar)$/;
