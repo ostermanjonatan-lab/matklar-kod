@@ -10,6 +10,8 @@ interface Case {
   ingredients: string[];
   /** The amounts, where they matter (1 otherwise) */
   amounts?: number[];
+  /** The part of the recipe each ingredient is in */
+  sections?: string[];
   steps: string[];
   /** Per step: "word=ingredient" for each word found, the ingredients joined with | */
   want: string[];
@@ -54,6 +56,37 @@ const CASES: Record<string, Case> = {
       'parmesanen=Riven parmesan, osten=Riven parmesan|Mozzarella',
     ],
   },
+  // Words the steps use for another form of the name: "köttet" for a cut of meat, "morötterna"
+  // for morot, "köttfärsen" for blandfärs, "löken" for rödlökar, "vitlöksklyftorna", and the
+  // describing "färsk" or the sauce "Tomatsås" are not the färs or the tomatoes
+  andraOrd: {
+    ingredients: ['Högrev', 'Morot', 'Blandfärs', 'Rödlökar', 'Vitlök', 'Superkrämig grekisk yoghurt naturell 0%', 'Lättmajonnäs', 'Bladpersilja', 'Pressad citronsaft', 'Konserverade tomater'],
+    steps: [
+      'Skär köttet i bitar. Skala morötterna.',
+      'Blanda köttfärsen med löken och vitlöksklyftorna.',
+      'Blanda yoghurt och majonnäs. Toppa med persilja och färsk citron.',
+      'Tomatsås: Häll i tomaterna.',
+    ],
+    want: [
+      'köttet=Högrev, morötterna=Morot',
+      'köttfärsen=Blandfärs, löken=Rödlökar, vitlöksklyftorna=Vitlök',
+      'yoghurt=Superkrämig grekisk yoghurt naturell 0%, majonnäs=Lättmajonnäs, persilja=Bladpersilja, citron=Pressad citronsaft',
+      'tomaterna=Konserverade tomater',
+    ],
+  },
+  // "mjölet" and "sockret" are the flour and the sugar, "mjölken" is not the flour
+  bakning: {
+    ingredients: ['Vetemjöl', 'Strösocker', 'Mjölk'],
+    steps: ['Blanda mjölet och sockret. Häll i mjölken.'],
+    want: ['mjölet=Vetemjöl, sockret=Strösocker, mjölken=Mjölk'],
+  },
+  // A part named in the step tells which salt: "i tomatsåsen"
+  delar: {
+    ingredients: ['Salt', 'Salt'],
+    sections: ['Köttbullar', 'Tomatsås'],
+    steps: ['Tillsätt salt i tomatsåsen.'],
+    want: ['salt=Salt#1'],
+  },
   // The step does not say which: both are shown
   oklart: {
     ingredients: ['Soltorkade tomater i olja', 'Körsbärstomater'],
@@ -77,10 +110,10 @@ const CASES: Record<string, Case> = {
 
 let failed = 0;
 for (const [name, c] of Object.entries(CASES)) {
-  const ings = c.ingredients.map((n, i) => ({ id: String(i), name: n, amount: c.amounts?.[i] ?? 1, unit: 'st', aisle: '' })) as unknown as Ingredient[];
+  const ings = c.ingredients.map((n, i) => ({ id: String(i), name: n, amount: c.amounts?.[i] ?? 1, unit: 'st', section: c.sections?.[i], aisle: '' })) as unknown as Ingredient[];
   const found = findStepsMentions(c.steps, ings);
   c.steps.forEach((text, i) => {
-    const got = found[i].map((m) => `${text.slice(m.start, m.end)}=${m.ingredients.map((x) => c.ingredients[x]).join('|')}`).join(', ');
+    const got = found[i].map((m) => `${text.slice(m.start, m.end)}=${m.ingredients.map((x) => c.ingredients[x] + (c.ingredients.indexOf(c.ingredients[x]) !== x ? '#' + x : '')).join('|')}`).join(', ');
     if (got !== c.want[i]) {
       failed++;
       console.log(`${name}, steg ${i + 1}\n  väntat: ${c.want[i]}\n  fick:   ${got}`);

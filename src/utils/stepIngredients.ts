@@ -28,14 +28,27 @@ const GENERIC_NAMES: [RegExp, string][] = [
   [/(^|\s)(strö|rör|rå|fin)?socker\b/, 'socker'],
   [/fond\b|buljong/, 'fond'],
   [/fond\b|buljong/, 'buljong'],
+  // Cuts of meat are "köttet" in the steps
+  [/högrev|entrecôte|entrecote|oxfilé|ryggbiff|rostbiff|fläskkarré|karré|fläskfilé|kotlett|grytbit|lammstek|lammbog|nötkött|fläskkött|kalvkött|lammkött|bringa|fransyska|innanlår|flankstek|biff/, 'kött'],
+  // Any kind of minced meat can be "köttfärsen"
+  [/färs\b/, 'köttfärs'],
+  [/yoghurt/, 'yoghurt'],
+  [/majonnäs/, 'majonnäs'],
+  [/sriracha/, 'sriracha'],
+  [/persilja/, 'persilj'],
+  [/citron(saft|skal|zest)/, 'citron'],
+  [/lime(saft|skal|zest|frukt)/, 'lime'],
 ];
+
+// Words that change more than their ending: "morot" is "morötterna"
+const IRREGULAR: [string, string][] = [['morot', 'morött']];
 
 // When a compound name ends in one of these, the step often uses only that part,
 // e.g. "basmatiris" -> "riset", "babyspenat" -> "spenaten", "vispgrädde" -> "grädden".
 const BASE_NOUNS = [
   'ris', 'lök', 'fläsk', 'färs', 'ost', 'bröd', 'grädde', 'mjölk', 'potatis', 'peppar', 'salt',
   'olja', 'spenat', 'tomater', 'tomat', 'sallad', 'bönor', 'kål', 'svamp', 'chili', 'senap',
-  'gurka', 'vinäger', 'sylt', 'kex',
+  'gurka', 'vinäger', 'sylt', 'kex', 'mjöl', 'socker',
 ];
 
 // Words in ingredient names that describe rather than name the ingredient.
@@ -46,7 +59,7 @@ const SKIP_WORDS = new Set([
   'finhackad', 'finhackade', 'grovhackad', 'grovhackade', 'krossade', 'krossad', 'malen', 'mald',
   'liten', 'litet', 'små', 'stor', 'stora', 'stort', 'mellanstor', 'mellanstora', 'gul', 'gula',
   'röd', 'röda', 'rött', 'vit', 'vita', 'vitt', 'grön', 'gröna', 'grönt', 'svart', 'svarta',
-  'eller', 'och', 'med', 'till', 'utan', 'att', 'för', 'av', 'på', 'i', 'alt', 'ca', 'gärna',
+  'eller', 'och', 'med', 'till', 'utan', 'att', 'för', 'av', 'på', 'i', 'alt', 'ca', 'gärna', 'naturell', 'naturella',
   'hel', 'hela', 'helt', 'extra', 'fint', 'grovt', 'nymalen', 'torkad', 'torkade', 'fryst', 'frysta', 'ekologisk',
 ]);
 
@@ -102,8 +115,16 @@ export function ingredientKeys(name: string): string[] {
     for (const original of heads) {
       const head = original.toLowerCase();
       keys.add(stem(head));
+      for (const [a, b] of IRREGULAR) {
+        if (stem(head).endsWith(a)) keys.add(stem(head).slice(0, -a.length) + b);
+        if (stem(head).endsWith(b)) keys.add(stem(head).slice(0, -b.length) + a);
+      }
       for (const base of BASE_NOUNS) {
-        if (head !== base && head.endsWith(base) && head !== 'ströbröd') keys.add(baseKey(base));
+        // also in the plural: "rödlökar" is "löken" too
+        const named = head.endsWith(base) || stem(head).endsWith(base);
+        // "löken" is never the garlic
+        if (base === 'lök' && head.startsWith('vitlök')) continue;
+        if (head !== base && stem(head) !== stem(base) && named && head !== 'ströbröd') keys.add(baseKey(base));
       }
 
       // Peel off compound tails, e.g. "kycklingbröstfilé" -> "kycklingbröst" -> "kyckling"
@@ -187,6 +208,12 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
         if (/^(at|ad|ade|ades)$/.test(rest)) continue;
         // Skip compounds that name something else, e.g. "pastavattnet", "vattenbad"
         if (/^(vatten|vattn|bad|röra)/.test(rest)) continue;
+        // "mjölken" is not the flour
+        if (key === 'mjöl' && rest.startsWith('k')) continue;
+        // "färsk" is not the "färs"
+        if (key.endsWith('färs') && rest.startsWith('k')) continue;
+        // "Tomatsås" is a sauce, not the tomatoes
+        if (/^s?sås$/.test(rest)) continue;
         // "Salta" and "peppra" are the verbs, not the salt and the pepper
         if (key === 'salt' && rest === 'a') continue;
         if (key === 'pepp' && /^ra(r|t|d)?$/.test(rest)) continue;
@@ -194,7 +221,8 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
         if (rest.length > 4 && /(ade|ad|at|stekt|kokt|bakad|bakade|rostad|rostade)$/.test(rest)) continue;
         // Nor is another dish or thing named after it, e.g. "tomatsalsa", "lökringar". A word ending
         // ("tomaterna") or a part of the same thing ("kycklingfilén", "avokadoköttet") still counts.
-        if (rest.length >= 4 && !WORD_ENDING.test(rest) && !PART_OF.some((p) => rest.startsWith(p))) continue;
+        // "vitlöksklyftan" with an s between the parts
+        if (rest.length >= 4 && !WORD_ENDING.test(rest) && !PART_OF.some((p) => rest.startsWith(p) || rest.startsWith('s' + p))) continue;
         matches.push({ idx, start: m.index, end: m.index + key.length, wordEnd: m.index + key.length + rest.length });
       }
     }
@@ -222,7 +250,7 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
   for (const m of sorted) {
     const prev = result[result.length - 1];
     if (prev && m.start < prev.end) continue;
-    m.ingredients = narrowByNumber(lower.slice(m.start, m.end), dedupe(m.ingredients.sort((a, b) => a - b), ingredients), ingredients);
+    m.ingredients = narrowByNumber(lower.slice(m.start, m.end), m.ingredients.sort((a, b) => a - b), ingredients);
     m.ingredients = narrowByWordBefore(lower, m.start, m.ingredients, ingredients);
     m.ingredients = narrowByBareName(lower.slice(m.start, m.end), m.ingredients, ingredients);
     // "Strimla de soltorkade tomaterna ... Fräs tomaterna": the same word later in the step
@@ -240,7 +268,11 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
     }
     result.push(m);
   }
-  return narrowBySection(lower, result, ingredients);
+  // The same ingredient in two parts counts once, but only after the step has told which part
+  // it means ("salt i tomatsåsen")
+  const narrowed = narrowBySection(lower, result, ingredients);
+  for (const m of narrowed.mentions) m.ingredients = dedupe(m.ingredients, ingredients);
+  return narrowed;
 }
 
 /**
@@ -262,7 +294,9 @@ function narrowBySection(
 
   // A part named in the step weighs the most: "såsen", "chilimajonnäsen"
   for (const section of sections) {
-    for (const key of ingredientKeys(section)) {
+    // The part's own name too: "tomatsåsen" for Tomatsås, where the key alone ("tomatså") is too short
+    const own = /^[a-zåäöéü]+$/.test(section) ? [section] : [];
+    for (const key of [...ingredientKeys(section), ...own]) {
       const re = new RegExp(`(?<![${LETTER}])${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([${LETTER}]*)`, 'g');
       let m: RegExpExecArray | null;
       while ((m = re.exec(text))) {
