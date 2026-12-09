@@ -12,6 +12,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.241',
+    date: '2026-12-09',
+    text: 'Gör så här visar rätt mängd oftare. Ett ord före ingrediensen avgör vilken som menas, som de soltorkade tomaterna, och löken, mjölken och chilin får sin egen mängd i stället för vitlökens, kokosmjölkens eller ingen alls.',
+  },
+  {
     version: '1.0.240',
     date: '2026-12-05',
     text: 'Recepten kan visas som rutnät på telefonen, med knappen bredvid sorteringen. Tillagningstiden räknas ut från stegen när sidan saknar den, tider över 90 minuter skrivs i timmar och minuter och recept från ICA går att hämta även när telefonen inte når tjänsten som läser sidan.',
