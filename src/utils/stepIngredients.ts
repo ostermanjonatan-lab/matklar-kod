@@ -224,11 +224,17 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
     if (prev && m.start < prev.end) continue;
     m.ingredients = narrowByNumber(lower.slice(m.start, m.end), dedupe(m.ingredients.sort((a, b) => a - b), ingredients), ingredients);
     m.ingredients = narrowByWordBefore(lower, m.start, m.ingredients, ingredients);
+    m.ingredients = narrowByBareName(lower.slice(m.start, m.end), m.ingredients, ingredients);
     // "Strimla de soltorkade tomaterna ... Fräs tomaterna": the same word later in the step
     // means the ones already named
     if (m.ingredients.length > 1) {
+      const word = lower.slice(m.start, m.end);
       const earlier = result.find(
-        (r) => r.ingredients.length > 0 && r.ingredients.length < m.ingredients.length && r.ingredients.every((i) => m.ingredients.includes(i)),
+        (r) =>
+          lower.slice(r.start, r.end) === word &&
+          r.ingredients.length > 0 &&
+          r.ingredients.length < m.ingredients.length &&
+          r.ingredients.every((i) => m.ingredients.includes(i)),
       );
       if (earlier) m.ingredients = [...earlier.ingredients];
     }
@@ -306,6 +312,21 @@ function narrowByWordBefore(text: string, start: number, indexes: number[], ingr
   if (!before || before[1].length < 4) return indexes;
   const word = stem(before[1]);
   const keep = indexes.filter((idx) => (ingredients[idx].name || '').toLowerCase().includes(word));
+  return keep.length > 0 && keep.length < indexes.length ? keep : indexes;
+}
+
+/**
+ * "mjölken" with both Mjölk and Kokosmjölk is the milk: an ingredient that is called just
+ * the word wins over one where the word is only the end of a longer name.
+ */
+function narrowByBareName(word: string, indexes: number[], ingredients: Ingredient[]): number[] {
+  if (indexes.length < 2) return indexes;
+  const bare = (idx: number) => {
+    const core = (ingredients[idx].name || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/,|\s(?:till|att|för|i|med|på|av)\s/)[0];
+    const words = (core.match(new RegExp(`[${LETTER}]+`, 'g')) || []).filter((w) => !SKIP_WORDS.has(w));
+    return words.length === 1 && stem(words[0]) === stem(word);
+  };
+  const keep = indexes.filter(bare);
   return keep.length > 0 && keep.length < indexes.length ? keep : indexes;
 }
 

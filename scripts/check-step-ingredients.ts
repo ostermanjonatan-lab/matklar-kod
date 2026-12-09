@@ -37,6 +37,29 @@ const CASES: Record<string, Case> = {
       'körsbärstomaterna=Körsbärstomater',
     ],
   },
+  // A describing word before the name tells which: "de krossade tomaterna", "den gula paprikan"
+  beskrivning: {
+    ingredients: ['Krossade tomater', 'Färska tomater', 'Röd paprika', 'Gul paprika', 'Färsk basilika', 'Torkad basilika'],
+    steps: ['Häll i de krossade tomaterna. Skär de färska tomaterna i klyftor.', 'Strimla den gula paprikan.', 'Strö över den färska basilikan.'],
+    want: ['tomaterna=Krossade tomater, tomaterna=Färska tomater', 'paprikan=Gul paprika', 'basilikan=Färsk basilika'],
+  },
+  // "mjölken" is the milk and "löken" the onion, not the coconut milk or the garlic. The same word
+  // again in the step is the one already named only when it is the same word.
+  baraNamnet: {
+    ingredients: ['Kokosmjölk', 'Mjölk', 'Gul lök', 'Vitlök', 'Riven parmesan', 'Mozzarella'],
+    steps: ['Häll i kokosmjölken och mjölken.', 'Hacka löken och vitlöken.', 'Strö över den rivna parmesanen. Riv osten.'],
+    want: [
+      'kokosmjölken=Kokosmjölk, mjölken=Mjölk',
+      'löken=Gul lök, vitlöken=Vitlök',
+      'parmesanen=Riven parmesan, osten=Riven parmesan|Mozzarella',
+    ],
+  },
+  // The step does not say which: both are shown
+  oklart: {
+    ingredients: ['Soltorkade tomater i olja', 'Körsbärstomater'],
+    steps: ['Halvera tomaterna.'],
+    want: ['tomaterna=Soltorkade tomater i olja|Körsbärstomater'],
+  },
   // The number of the word tells which: "tomaterna" are the 4 tomatoes, "tomaten" the one
   tomater: {
     ingredients: ['Stora tomater', 'Tomat'],
