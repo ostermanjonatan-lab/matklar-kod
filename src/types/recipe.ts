@@ -21,6 +21,8 @@ export interface Ingredient {
 export interface Instruction {
   stepNumber: number;
   text: string;
+  /** The part of the recipe the step belongs to, its heading ("Tomatsås"), as with the ingredients */
+  section?: string;
 }
 
 export type RecipeDifficulty = 1 | 2 | 3;

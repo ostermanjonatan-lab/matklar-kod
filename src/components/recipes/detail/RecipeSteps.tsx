@@ -34,15 +34,24 @@ export function RecipeSteps({ stepMentions, setShowStepAmounts, showStepAmounts,
       </div>
 
     <ol className="w-full divide-y divide-[#EBE7DF] border-y border-[#EBE7DF]">
-      {recipe.instructions.map((inst) => {
+      {recipe.instructions.map((inst, idx) => {
         const isStepDone = !!completedSteps[inst.stepNumber];
         const segments = splitTextIntoTimerSegments(inst.text);
+        // A new part of the recipe ("Tomatsås") starts with its heading, as in the ingredients
+        const section = inst.section || undefined;
+        const startsSection = section !== (recipe.instructions[idx - 1]?.section || undefined);
+        const heading = startsSection && (section || idx > 0) ? section || 'Övrigt' : null;
 
         return (
+          <React.Fragment key={inst.stepNumber}>
+          {heading && (
+            <li className="pt-5 pb-1.5 !border-b-0">
+              <h3 className="font-serif font-bold text-[15px] text-stone-900 leading-snug">{heading}</h3>
+            </li>
+          )}
           <li
-            key={inst.stepNumber}
             onClick={() => toggleStepComplete(inst.stepNumber)}
-            className="py-3.5 cursor-pointer touch-manipulation w-full"
+            className={`py-3.5 cursor-pointer touch-manipulation w-full ${heading ? "!pt-1" : ""}`}
           >
             <div className="flex items-start gap-3 min-w-0">
               <div
@@ -123,6 +132,7 @@ export function RecipeSteps({ stepMentions, setShowStepAmounts, showStepAmounts,
               </div>
             </div>
           </li>
+          </React.Fragment>
         );
       })}
     </ol>

@@ -25,6 +25,8 @@ interface SharedRecipe {
   /** [name, amount, unit, heading of its part]. The heading is left out when there is none. */
   ingredients: ([string, number | null, string] | [string, number | null, string, string])[];
   steps: string[];
+  /** The heading of each step's part, in the order of the steps. Left out when no step has one. */
+  stepSections?: (string | null)[];
 }
 
 /** The part of a recipe that a shared link carries. */
@@ -80,6 +82,7 @@ export async function createRecipeLink(recipe: Recipe): Promise<string> {
       i.section ? [i.name, i.amount, i.unit || '', i.section] : [i.name, i.amount, i.unit || '']
     ),
     steps: recipe.instructions.map((s) => s.text),
+    stepSections: recipe.instructions.some((s) => s.section) ? recipe.instructions.map((s) => s.section || null) : undefined,
   };
   const json = new TextEncoder().encode(JSON.stringify(data));
   const packed = canCompress()
@@ -118,9 +121,15 @@ export async function readRecipeLink(text: string): Promise<RecipeFromLink | nul
         isPantryStaple: false,
         ...(typeof section === 'string' && section.trim() ? { section: section.trim() } : {}),
       }));
+    const sections = Array.isArray(data.stepSections) ? data.stepSections : [];
     const instructions: Instruction[] = data.steps
-      .filter((t) => typeof t === 'string' && t.trim())
-      .map((text, i) => ({ stepNumber: i + 1, text }));
+      .map((text, i) => ({ text, section: sections[i] }))
+      .filter(({ text }) => typeof text === 'string' && text.trim())
+      .map(({ text, section }, i) => ({
+        stepNumber: i + 1,
+        text,
+        ...(typeof section === 'string' && section.trim() ? { section: section.trim() } : {}),
+      }));
     return {
       title: data.title.trim() || 'Recept',
       category: data.category || 'Middag',

@@ -74,7 +74,14 @@ export function formatRecipeToShareText(recipe: Recipe, targetServings?: number)
   if (recipe.instructions && recipe.instructions.length > 0) {
     lines.push('');
     lines.push('GÖR SÅ HÄR:');
+    let section: string | undefined;
     recipe.instructions.forEach((inst, idx) => {
+      // The heading of a part of the recipe, before its steps
+      if ((inst.section || undefined) !== section) {
+        section = inst.section || undefined;
+        lines.push('');
+        lines.push(section ? `${section}:` : 'Övrigt:');
+      }
       const cleanText = cleanLeadingStepNumber(inst.text);
       const stepNum = inst.stepNumber || idx + 1;
       lines.push(`${stepNum}. ${cleanText}`);

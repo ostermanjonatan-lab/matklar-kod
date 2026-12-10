@@ -1,5 +1,7 @@
 /** The steps of a recipe, split and cleaned, from the page data or from text. */
 import type { Instruction } from '../../types/recipe';
+import { cleanSectionHeading, INSTRUCTION_HEADER } from '../../utils/parser/recipeLines';
+import { dropLoneStepSection } from '../../utils/stepSections';
 import { cleanHtmlText } from './pageText';
 
 /**
@@ -148,48 +150,50 @@ function splitNumberedSteps(text: string): string[] {
 export function extractInstructionsFromJsonLd(rawInstructions: any): Instruction[] {
   if (!rawInstructions) return [];
 
-  const rawStepStrings: string[] = [];
+  const rawSteps: { text: string; section?: string }[] = [];
 
-  function traverse(item: any) {
+  // A HowToSection ("Tomatsås", with its own steps) gives its name to the steps in it
+  function traverse(item: any, section?: string) {
     if (!item) return;
 
     if (typeof item === 'string') {
-      rawStepStrings.push(item);
+      rawSteps.push({ text: item, section });
     } else if (Array.isArray(item)) {
-      item.forEach(traverse);
+      item.forEach((x) => traverse(x, section));
     } else if (typeof item === 'object') {
       if (item.itemListElement) {
-        traverse(item.itemListElement);
+        const name = typeof item.name === 'string' ? cleanSectionHeading(cleanHtmlText(item.name)) : '';
+        // Names that say nothing about a part ("Första instruktionen" at Arla, "Gör så här") are no heading
+        const says = name && name.length <= 60 && !INSTRUCTION_HEADER.test(name) && !/^(första|andra|tredje|\d+\.?)\s+(instruktion|steg|del)/i.test(name);
+        traverse(item.itemListElement, says ? name : undefined);
       } else if (item.text) {
-        rawStepStrings.push(item.text);
+        rawSteps.push({ text: item.text, section });
       } else if (item.description) {
-        rawStepStrings.push(item.description);
+        rawSteps.push({ text: item.description, section });
       } else if (item.name) {
-        rawStepStrings.push(item.name);
+        rawSteps.push({ text: item.name, section });
       }
     }
   }
 
   traverse(rawInstructions);
 
-  const flatSteps: string[] = [];
-  for (const str of rawStepStrings) {
-    const parsedSteps = splitStepText(str);
-    flatSteps.push(...parsedSteps);
-  }
+  let steps = rawSteps.flatMap(({ text, section }) => splitStepText(text).map((t) => ({ text: t, section })));
 
   // Steps written as one block of several sentences become one step per sentence
-  let stepTexts = flatSteps;
-  if (stepTexts.length === 1) {
-    const sentences = stepTexts[0]
+  if (steps.length === 1) {
+    const sentences = steps[0].text
       .split(/(?<=[.!?])\s+(?=[A-ZÅÄÖÉ0-9])/)
       .map((t) => t.trim())
       .filter(Boolean);
-    if (sentences.length >= 3) stepTexts = sentences;
+    if (sentences.length >= 3) steps = sentences.map((t) => ({ text: t, section: steps[0].section }));
   }
 
-  return stepTexts.map((text, idx) => ({
-    stepNumber: idx + 1,
-    text: cleanLeadingStepNumber(text),
-  }));
+  return dropLoneStepSection(
+    steps.map(({ text, section }, idx) => ({
+      stepNumber: idx + 1,
+      text: cleanLeadingStepNumber(text),
+      ...(section ? { section } : {}),
+    })),
+  );
 }

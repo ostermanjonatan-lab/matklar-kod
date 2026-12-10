@@ -1,5 +1,5 @@
 /**
- * Checks the reading of pasted recipe text (parseRawRecipeText) against 27 recipe texts.
+ * Checks the reading of pasted recipe text (parseRawRecipeText) against 28 recipe texts.
  * Run: npx tsx scripts/check-recipe-parser.ts
  * When the reading is improved on purpose, update the expected values below.
  */
@@ -14,6 +14,8 @@ interface Expected {
   category: string;
   ingredients: string[];
   steps: number;
+  /** The heading of each step, '-' for none. Checked when given. */
+  stepSections?: string[];
 }
 
 const EXPECTED: Record<string, Expected> = {
@@ -463,6 +465,16 @@ const EXPECTED: Record<string, Expected> = {
       "Salt & peppar"
     ],
     "steps": 10
+  },
+  "stegrubriker": {
+    "title": "Köttbullar i tomatsås",
+    "servings": 4,
+    "cookingTimeMinutes": null,
+    "difficulty": null,
+    "category": "Middag",
+    "ingredients": ["Blandfärs", "Ägg", "Ströbröd", "Gul lök", "Krossade tomater"],
+    "steps": 5,
+    "stepSections": ["Köttbullar", "Köttbullar", "Tomatsås", "Tomatsås", "Servering"]
   }
 };
 
@@ -479,6 +491,7 @@ for (const [key, text] of Object.entries(RECIPE_TEXTS)) {
     category: r.category,
     ingredients: r.ingredients.map((i) => i.name),
     steps: r.instructions.length,
+    stepSections: r.instructions.map((s) => s.section || '-'),
   };
   const problems = (Object.keys(want) as (keyof Expected)[]).filter(
     (field) => JSON.stringify(got[field]) !== JSON.stringify(want[field])

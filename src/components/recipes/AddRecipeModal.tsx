@@ -26,7 +26,8 @@ import {
 } from '../../utils/ocrService';
 import { scrapeRecipeFromUrl } from '../../services/webRecipeScraper';
 import { uploadRecipePhoto, persistRecipeDocument } from '../../utils/imageService';
-import { cleanLeadingStepNumber, formatIngredientsToText } from '../../utils/formatters';
+import { formatIngredientsToText } from '../../utils/formatters';
+import { formatInstructionsToText, parseInstructionsText } from '../../utils/stepSections';
 import { AutoGrowTextarea, RecipeFormFields } from './RecipeFormFields';
 
 interface AddRecipeModalProps {
@@ -131,7 +132,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       setIngredientsText(formatIngredientsToText(parsed.ingredients));
     }
     if (parsed.instructions.length > 0) {
-      setInstructionsText(parsed.instructions.map((i) => i.text).join('\n'));
+      setInstructionsText(formatInstructionsToText(parsed.instructions));
     }
   };
 
@@ -253,7 +254,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
       if (shared.cookTimeMinutes) setCookingTimeMinutes(shared.cookTimeMinutes);
       if (shared.coverImageUrl) setCoverImageUrl(shared.coverImageUrl);
       setIngredientsText(formatIngredientsToText(shared.ingredients));
-      setInstructionsText(shared.instructions.map((i) => i.text).join('\n'));
+      setInstructionsText(formatInstructionsToText(shared.instructions));
       setSourceUrl(shared.sourceUrl || '');
       setSourceType(shared.sourceUrl ? 'url' : 'manual');
       setActiveImportMode('manual');
@@ -328,7 +329,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
         setIngredientsText(formatIngredientsToText(scraped.ingredients));
       }
       if (scraped.instructions.length > 0) {
-        setInstructionsText(scraped.instructions.map((i) => i.text).join('\n'));
+        setInstructionsText(formatInstructionsToText(scraped.instructions));
       }
 
       // Small delay to let user see 100% bar before modal form opens
@@ -359,17 +360,8 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ onClose, closeGu
     return parseIngredientsText(ingredientsText);
   }, [ingredientsText]);
 
-  // Parse newline-separated instructions into Instruction objects
-  const parsedInstructions: Instruction[] = useMemo(() => {
-    return instructionsText
-      .split('\n')
-      .map((line) => cleanLeadingStepNumber(line))
-      .filter((line) => line.length > 0)
-      .map((text, idx) => ({
-        stepNumber: idx + 1,
-        text,
-      }));
-  }, [instructionsText]);
+  // One step per line, under the headings typed on lines of their own
+  const parsedInstructions: Instruction[] = useMemo(() => parseInstructionsText(instructionsText), [instructionsText]);
 
   const footerButton =
     'w-full min-h-[50px] bg-[#284235] hover:bg-black disabled:opacity-40 text-white font-semibold text-sm rounded-2xl touch-manipulation flex items-center justify-center gap-2';

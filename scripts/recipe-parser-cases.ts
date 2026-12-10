@@ -408,4 +408,25 @@ salt & peppar
 
 Koka nudlarna enligt förpackningen och skölj med kallt vatten. Skär paprika och broccoli i bitar. Finhacka vitlök och chili. Blanda ihop soja, hoisinsås, sesamolja, sweetchili och limesaft till såsen. Hetta upp olja i en panna och stek färsen tills den blivit riktigt knaprig och fått ordentligt med färg. Salta och peppra. Sänk till medelvärme och låt vitlök och chili fräsa med. I med paprika och broccoli. Häll över såsen och låt puttra en stund. Vänd ner nudlarna och njut av något otroligt gott! Kommer du testa detta? Hoppas! HEJ! 😍👋 mindre
 27 augusti • Visa översättning`,
+
+// Headings among the steps, as among the ingredients
+stegrubriker: `Köttbullar i tomatsås
+4 portioner
+Ingredienser
+Köttbullar:
+500 g blandfärs
+1 ägg
+1 dl ströbröd
+Tomatsås:
+1 gul lök
+2 burkar krossade tomater
+Gör så här
+Köttbullar:
+Blanda färs, ägg och ströbröd. Forma till bullar.
+Stek bullarna gyllene.
+Tomatsås:
+Fräs löken mjuk.
+Häll i tomaterna och låt koka 15 min.
+Servering
+Lägg köttbullarna i såsen och servera.`,
 };

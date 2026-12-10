@@ -13,6 +13,8 @@ interface Case {
   /** The part of the recipe each ingredient is in */
   sections?: string[];
   steps: string[];
+  /** The heading each step is under */
+  headings?: string[];
   /** Per step: "word=ingredient" for each word found, the ingredients joined with | */
   want: string[];
 }
@@ -87,6 +89,14 @@ const CASES: Record<string, Case> = {
     steps: ['Tillsätt salt i tomatsåsen.'],
     want: ['salt=Salt#1'],
   },
+  // The heading the step is under tells which citron
+  rubrik: {
+    ingredients: ['Rivet citronskal', 'Pressad citronsaft'],
+    sections: ['Köttbullar', 'Till servering'],
+    steps: ['Pressa över lite citron.'],
+    headings: ['Till servering'],
+    want: ['citron=Pressad citronsaft'],
+  },
   // The step does not say which: both are shown
   oklart: {
     ingredients: ['Soltorkade tomater i olja', 'Körsbärstomater'],
@@ -111,7 +121,7 @@ const CASES: Record<string, Case> = {
 let failed = 0;
 for (const [name, c] of Object.entries(CASES)) {
   const ings = c.ingredients.map((n, i) => ({ id: String(i), name: n, amount: c.amounts?.[i] ?? 1, unit: 'st', section: c.sections?.[i], aisle: '' })) as unknown as Ingredient[];
-  const found = findStepsMentions(c.steps, ings);
+  const found = findStepsMentions(c.steps, ings, c.headings);
   c.steps.forEach((text, i) => {
     const got = found[i].map((m) => `${text.slice(m.start, m.end)}=${m.ingredients.map((x) => c.ingredients[x] + (c.ingredients.indexOf(c.ingredients[x]) !== x ? '#' + x : '')).join('|')}`).join(', ');
     if (got !== c.want[i]) {

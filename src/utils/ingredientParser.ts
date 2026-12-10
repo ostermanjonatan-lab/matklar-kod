@@ -4,7 +4,8 @@ import { detectCategory, detectSubcategories } from './categoryDetector';
 import { convertImperialMeasures } from './imperialUnits';
 import { cleanOcrArtifacts } from './parser/units';
 import { parseIngredientLine, splitCombinedIngredientLine, dropLoneSection } from './parser/ingredientLine';
-import { isLikelyIngredientLine, isChatter, mergeIngredientLines, splitTwoColumnLine, CLUTTER_LINE, SITE_NAME, NUTRITION_LINE, DIET_WORD, INGREDIENT_HEADER, INSTRUCTION_HEADER, SECTION_MARK, sectionLine, cleanSectionHeading, INGREDIENT_SUBHEADER, startsWithStepVerb, QUANTITY_START, SENTENCE_END, stripBullet, findServings, isTimeLine, findDifficulty, cleanParsedTitle, splitSentences } from './parser/recipeLines';
+import { isLikelyIngredientLine, isChatter, mergeIngredientLines, splitTwoColumnLine, CLUTTER_LINE, SITE_NAME, NUTRITION_LINE, DIET_WORD, INGREDIENT_HEADER, INSTRUCTION_HEADER, SECTION_MARK, sectionLine, cleanSectionHeading, isTypedSectionHeading, INGREDIENT_SUBHEADER, startsWithStepVerb, QUANTITY_START, SENTENCE_END, stripBullet, findServings, isTimeLine, findDifficulty, cleanParsedTitle, splitSentences } from './parser/recipeLines';
+import { dropLoneStepSection } from './stepSections';
 export { isCommonPantryStaple, resolveSavedAisle, detectAisle } from './parser/aisles';
 export { parseFractionOrNumber, cleanOcrArtifacts, normalizeUnit, VALID_UNITS } from './parser/units';
 export { parseIngredientLine, splitCombinedIngredientLine, parseIngredientsText, dropLoneSection, repairIngredient } from './parser/ingredientLine';
@@ -107,6 +108,9 @@ export function parseRawRecipeText(
   let difficulty: 1 | 2 | 3 | undefined;
   const ingredientLines: string[] = [];
   const steps: string[] = [];
+  // The heading each step is under ("Tomatsås:" on a line of its own among the steps)
+  const stepSections: (string | undefined)[] = [];
+  let stepSection: string | undefined;
   let section: 'header' | 'ingredients' | 'instructions' = 'header';
   let newStepPending = false;
   const dietWords: string[] = [];
@@ -128,7 +132,10 @@ export function parseRawRecipeText(
     const continues =
       last >= 0 && !newStepPending && !SENTENCE_END.test(steps[last]) && !/^\d+[.)]\s/.test(l) && /^[a-zåäö(]/.test(t);
     if (continues) steps[last] += ' ' + t;
-    else steps.push(t);
+    else {
+      steps.push(t);
+      stepSections.push(stepSection);
+    }
     newStepPending = false;
   };
 
@@ -311,6 +318,13 @@ export function parseRawRecipeText(
       continue;
     }
 
+    // A heading among the steps, like "Tomatsås:" or "Servering", is the part of the steps after it
+    if (isTypedSectionHeading(line) && !startsWithStepVerb(line)) {
+      stepSection = cleanSectionHeading(line) || undefined;
+      newStepPending = true;
+      continue;
+    }
+
     addStep(line);
   }
 
@@ -336,21 +350,23 @@ export function parseRawRecipeText(
 
   // Steps written as one block of several sentences become one step per sentence, also when a
   // photo of the block was read as two or three pieces where a line happened to start a sentence
-  let stepTexts = steps;
+  let stepList = steps.map((text, i) => ({ text, section: stepSections[i] }));
   if (
-    stepTexts.length === 1 ? splitSentences(stepTexts[0]).length >= 3 : fromOcr && !linesDone && stepTexts.length <= 3 && stepTexts.some((t) => splitSentences(t).length >= 3)
+    stepList.length === 1 ? splitSentences(stepList[0].text).length >= 3 : fromOcr && !linesDone && stepList.length <= 3 && stepList.some((s) => splitSentences(s.text).length >= 3)
   ) {
-    stepTexts = stepTexts.flatMap((t) => splitSentences(t));
+    stepList = stepList.flatMap((s) => splitSentences(s.text).map((text) => ({ text, section: s.section })));
   }
   // What a post says to the reader after the last step ("Kommer du testa detta? Hoppas! HEJ!")
-  stepTexts = stepTexts
-    .map((t) => {
-      const sentences = t.split(/(?<=[.!?])\s+/);
+  stepList = stepList
+    .map((s) => {
+      const sentences = s.text.split(/(?<=[.!?])\s+/);
       while (sentences.length > 1 && isChatter(sentences[sentences.length - 1])) sentences.pop();
-      return sentences.join(' ');
+      return { ...s, text: sentences.join(' ') };
     })
-    .filter((t) => !isChatter(t));
-  const instructions: Instruction[] = stepTexts.map((t, idx) => ({ stepNumber: idx + 1, text: convertImperialMeasures(t) }));
+    .filter((s) => !isChatter(s.text));
+  const instructions: Instruction[] = dropLoneStepSection(
+    stepList.map((s, idx) => ({ stepNumber: idx + 1, text: convertImperialMeasures(s.text), ...(s.section ? { section: s.section } : {}) })),
+  );
 
   const description = descriptionParts.join(' ').trim();
   const category = detectCategory(title || description);

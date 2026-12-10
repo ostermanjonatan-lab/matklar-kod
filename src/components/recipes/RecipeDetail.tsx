@@ -311,7 +311,11 @@ export const RecipeDetail: React.FC<RecipeDetailProps> = ({ recipe: initialRecip
     const hasAmount = (idx: number) =>
       typeof shownRecipe.ingredients[idx].amount === 'number' && shownRecipe.ingredients[idx].amount! > 0;
     const result: Record<number, IngredientMention[]> = {};
-    const found = findStepsMentions(recipe.instructions.map((inst) => inst.text), shownRecipe.ingredients);
+    const found = findStepsMentions(
+      recipe.instructions.map((inst) => inst.text),
+      shownRecipe.ingredients,
+      recipe.instructions.map((inst) => inst.section),
+    );
     recipe.instructions.forEach((inst, i) => {
       result[inst.stepNumber] = found[i]
         .map((m) => ({ ...m, ingredients: m.ingredients.filter(hasAmount) }))

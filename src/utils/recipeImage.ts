@@ -233,7 +233,20 @@ function layout(
   text(headingFont, COLORS.text, 'Gör så här', rightX, ry);
   ry += px(20);
   const numberW = px(40);
+  let stepSection: string | undefined;
   for (const [i, step] of recipe.instructions.entries()) {
+    // A new part of the recipe ("Tomatsås") starts with its heading, as in the ingredients
+    if ((step.section || undefined) !== stepSection) {
+      stepSection = step.section || undefined;
+      if (stepSection || i > 0) {
+        ctx.font = sectionFont;
+        for (const line of wrap(ctx, stepSection || 'Övrigt', rightW)) {
+          ry += px(i === 0 ? 14 : 26) + bodySize;
+          text(sectionFont, COLORS.text, line, rightX, ry);
+        }
+        ry += px(2);
+      }
+    }
     ctx.font = bodyFont;
     const lines = wrap(ctx, step.text, rightW - numberW);
     let row = ry + px(14) + bodySize;

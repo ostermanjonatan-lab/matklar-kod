@@ -158,8 +158,8 @@ export interface IngredientMention {
  * it means ("Tillsätt soja", with soja in both the sauce and the dressing) is read with the steps
  * around it: the part of the recipe the step before or after works on, otherwise the first one in the list not used yet.
  */
-export function findStepsMentions(texts: string[], ingredients: Ingredient[]): IngredientMention[][] {
-  const steps = texts.map((t) => findInStep(t, ingredients));
+export function findStepsMentions(texts: string[], ingredients: Ingredient[], headings: (string | undefined)[] = []): IngredientMention[][] {
+  const steps = texts.map((t, i) => findInStep(t, ingredients, headings[i]));
   const sectionOf = (idx: number) => (ingredients[idx].section || '').trim().toLowerCase();
   const nameOf = (idx: number) => (ingredients[idx].name || '').trim().toLowerCase();
   // Several ingredients for one word that are really one thing listed twice
@@ -194,7 +194,7 @@ export function findStepsMentions(texts: string[], ingredients: Ingredient[]): I
  * "äggulor" and not as "ägg". Keys of the same length share the word
  * (e.g. "löken" with both "gul lök" and "rödlök").
  */
-function findInStep(text: string, ingredients: Ingredient[]): { mentions: IngredientMention[]; section: string | null } {
+function findInStep(text: string, ingredients: Ingredient[], heading?: string): { mentions: IngredientMention[]; section: string | null } {
   const lower = text.toLowerCase();
   const matches: { idx: number; start: number; end: number; wordEnd: number }[] = [];
 
@@ -270,7 +270,7 @@ function findInStep(text: string, ingredients: Ingredient[]): { mentions: Ingred
   }
   // The same ingredient in two parts counts once, but only after the step has told which part
   // it means ("salt i tomatsåsen")
-  const narrowed = narrowBySection(lower, result, ingredients);
+  const narrowed = narrowBySection(lower, result, ingredients, heading?.trim().toLowerCase());
   for (const m of narrowed.mentions) m.ingredients = dedupe(m.ingredients, ingredients);
   return narrowed;
 }
@@ -284,6 +284,7 @@ function narrowBySection(
   text: string,
   mentions: IngredientMention[],
   ingredients: Ingredient[],
+  heading?: string,
 ): { mentions: IngredientMention[]; section: string | null } {
   const sectionOf = (idx: number) => (ingredients[idx].section || '').trim().toLowerCase();
   const sections = [...new Set(ingredients.map((_, i) => sectionOf(i)).filter(Boolean))];
@@ -292,7 +293,10 @@ function narrowBySection(
   const votes = new Map<string, number>();
   const vote = (section: string, weight: number) => votes.set(section, (votes.get(section) || 0) + weight);
 
-  // A part named in the step weighs the most: "såsen", "chilimajonnäsen"
+  // The heading the step is under, when it is the name of a part of the ingredients, decides
+  if (heading && sections.includes(heading)) vote(heading, 10);
+  // A part named in the step, or in its heading, weighs the most: "såsen", "chilimajonnäsen"
+  if (heading) text = `${text}\n${heading}`;
   for (const section of sections) {
     // The part's own name too: "tomatsåsen" for Tomatsås, where the key alone ("tomatså") is too short
     const own = /^[a-zåäöéü]+$/.test(section) ? [section] : [];

@@ -5,8 +5,9 @@ import { getRecipeSubcategories } from '../../types/recipe';
 import { useRecipes } from '../../context/RecipeContext';
 import { X, Check } from 'lucide-react';
 import { parseIngredientsText } from '../../utils/ingredientParser';
+import { formatInstructionsToText, parseInstructionsText } from '../../utils/stepSections';
 import { uploadRecipePhoto } from '../../utils/imageService';
-import { cleanLeadingStepNumber, formatIngredientsToText, recipeMinutes } from '../../utils/formatters';
+import { formatIngredientsToText, recipeMinutes } from '../../utils/formatters';
 import { RecipeFormFields } from './RecipeFormFields';
 import { NutritionEditor, type NutritionEdit } from './NutritionEditor';
 import { productKey, recipeNutrition, type PageNutrition, type ProductLink } from '../../utils/nutrition';
@@ -54,7 +55,7 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
 
   // One step per line in a single text box
   const [instructionsText, setInstructionsText] = useState<string>(() =>
-    recipe.instructions && recipe.instructions.length > 0 ? recipe.instructions.map((inst) => inst.text).join('\n') : ''
+    formatInstructionsToText(recipe.instructions)
   );
 
   const [showDiscardPrompt, setShowDiscardPrompt] = useState<boolean>(false);
@@ -96,17 +97,8 @@ export const EditRecipeModal: React.FC<EditRecipeModalProps> = ({
     return parseIngredientsText(ingredientsText);
   }, [ingredientsText]);
 
-  // Parse newline-separated instructions into Instruction objects
-  const parsedInstructions: Instruction[] = useMemo(() => {
-    return instructionsText
-      .split('\n')
-      .map((line) => cleanLeadingStepNumber(line))
-      .filter((line) => line.length > 0)
-      .map((text, idx) => ({
-        stepNumber: idx + 1,
-        text,
-      }));
-  }, [instructionsText]);
+  // One step per line, under the headings typed on lines of their own
+  const parsedInstructions: Instruction[] = useMemo(() => parseInstructionsText(instructionsText), [instructionsText]);
 
   // The values the recipe had: kept unless they were cleared, or came from the web page and the
   // ingredients have been changed since (then they no longer fit and are worked out instead)
