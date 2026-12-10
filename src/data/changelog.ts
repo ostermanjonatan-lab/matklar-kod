@@ -12,6 +12,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.242',
+    date: '2026-12-10',
+    text: 'Gör så här hittar fler ingredienser. Köttet, morötterna, köttfärsen, mjölet och sockret får sin mängd, långa varunamn som en grekisk yoghurt känns igen och salt i tomatsåsen tar saltet från tomatsåsens del. Löken är aldrig vitlöken, och ord som färsk eller rubriken Tomatsås får inte längre någon mängd.',
+  },
+  {
     version: '1.0.241',
     date: '2026-12-09',
     text: 'Gör så här visar rätt mängd oftare. Ett ord före ingrediensen avgör vilken som menas, som de soltorkade tomaterna, och löken, mjölken och chilin får sin egen mängd i stället för vitlökens, kokosmjölkens eller ingen alls.',
