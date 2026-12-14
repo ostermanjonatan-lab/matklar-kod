@@ -560,29 +560,6 @@ function gramsOf(ing: Pick<Ingredient, 'amount' | 'unit' | 'name'>, food: Food |
   }
 }
 
-/**
- * A usual portion of the dish's main foods, for when the recipe gives no amount ("Laxfilé",
- * "Potatis"). Grams per portion: fish and meat raw, pasta and rice uncooked. Salt, butter for
- * frying and the like stay out of the calculation when they have no amount.
- */
-const USUAL_PORTION: [RegExp, number][] = [
-  [/potatis(?:ar)?$/, 200],
-  [/^(?:pasta|spaghetti|tagliatelle|penne|makaroner|fusilli|linguine|rigatoni|farfalle|ris|jasminris|basmatiris|fullkornsris|nudlar|äggnudlar|risnudlar|bulgur|couscous|quinoa|matvete)$/, 75],
-  [/^(?:lax|torsk|sej|kolja|gös|abborre|röding|rödspätta|hälleflundra|kummel|regnbåge|kyckling|räkor|korv|falukorv|entrecôte|ryggbiff|oxfilé|högrev|fläskkarré|fläskfilé|kotletter|kotlett)$|(?:lax|torsk|sej|kolja|fisk|kyckling|fläsk|lamm|kalv|nöt|gös|abborre|röding)(?:filé|filéer|fileer|file|bröst|lår|lårfilé|lårfiléer)$|färs$/, 125],
-];
-
-function usualPortion(name: string): number | null {
-  const lower = name.toLowerCase().replace(/\(.*?\)/g, ' ');
-  // Not the main food itself: "potatismjöl", "fiskbuljong", "pastasås"
-  if (/mjöl|buljong|fond|sås|krydd|pulver|mos\b|chips|skal|anjovis|sardell/.test(lower)) return null;
-  const words = lower.split(/[^a-zåäöéü]+/).filter(Boolean);
-  for (const [re, grams] of USUAL_PORTION) {
-    // Rice or pasta already cooked weighs about three times as much
-    if (words.some((w) => re.test(w))) return grams === 75 && /kokt/.test(lower) ? 200 : grams;
-  }
-  return null;
-}
-
 const zero = (): NutritionValues => ({ kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, salt: 0 });
 
 export interface CalculatedNutrition {
@@ -600,8 +577,6 @@ export interface CalculatedNutrition {
   notCounted: NotCounted[];
   /** Each counted ingredient: its weight, what it was counted as and its share of the dish */
   items: IngredientNutrition[];
-  /** Main foods without an amount, counted as a usual portion each: grams for the whole dish */
-  estimated: { name: string; grams: number }[];
 }
 
 export interface IngredientNutrition {
@@ -621,8 +596,7 @@ export interface NotCounted {
 /** Nutrition of the whole dish from its ingredients. */
 export function calculateNutrition(
   ingredients: Pick<Ingredient, 'amount' | 'unit' | 'name'>[],
-  products: ProductLink[] = [],
-  servings = 4
+  products: ProductLink[] = []
 ): CalculatedNutrition {
   const total = zero();
   let grams = 0;
@@ -631,7 +605,6 @@ export function calculateNutrition(
   const missingItems: Pick<Ingredient, 'amount' | 'unit' | 'name'>[] = [];
   const notCounted: NotCounted[] = [];
   const items: IngredientNutrition[] = [];
-  const estimated: { name: string; grams: number }[] = [];
   let missingGrams = 0;
   for (const ing of ingredients) {
     // Salt for the water pasta or potatoes cook in is poured away with it
@@ -647,18 +620,12 @@ export function calculateNutrition(
       counted++;
       continue;
     }
-    let g = food ? ingredientGrams(ing, food) : null;
-    // "Laxfilé" or "Potatis" without an amount is the heart of the dish: a usual portion each
-    const noAmount = !(typeof ing.amount === 'number' && ing.amount > 0);
-    const usual = food && g === null && noAmount ? usualPortion(ing.name) : null;
-    if (usual) {
-      g = usual * (servings > 0 ? servings : 4);
-      estimated.push({ name: ing.name, grams: g });
-    }
+    const g = food ? ingredientGrams(ing, food) : null;
     if (!food || g === null) {
       // Without an amount ("Salt", "Smör till stekning", "Olivolja efter smak") it cannot be counted,
       // and it is usually a little: left out without a note
-      if (noAmount) {
+      const optional = ing.amount == null || !(typeof ing.amount === 'number' && ing.amount > 0);
+      if (optional) {
         counted++;
         notCounted.push({ name: ing.name, reason: 'ingen mängd' });
         continue;
@@ -678,7 +645,7 @@ export function calculateNutrition(
     });
     items.push({ name: ing.name, grams: g, as: food.words[0], fromProduct: Boolean(link), values });
   }
-  return { total, grams, counted, missing, missingItems, missingGrams, notCounted, items, estimated };
+  return { total, grams, counted, missing, missingItems, missingGrams, notCounted, items };
 }
 
 export const scaleNutrition = (v: Partial<NutritionValues>, factor: number): Partial<NutritionValues> => {
@@ -721,8 +688,6 @@ export interface RecipeNutrition {
   products: ProductLink[];
   /** Each counted ingredient for the whole dish as written */
   items: IngredientNutrition[];
-  /** Main foods without an amount, counted as a usual portion each */
-  estimated: { name: string; grams: number }[];
   /** Share of the dish's weight that is left out (0 to 1), when it can be told */
   missingShare: number;
   counted: number;
@@ -741,7 +706,7 @@ export function recipeNutrition(recipe: {
 }): RecipeNutrition | null {
   const servings = recipe.servings > 0 ? recipe.servings : 4;
   const products = (recipe.productLinks || []).filter((p) => (recipe.ingredients || []).some((i) => productKey(i.name) === p.ingredient));
-  const calc = calculateNutrition(recipe.ingredients || [], products, servings);
+  const calc = calculateNutrition(recipe.ingredients || [], products);
   // The weight is only worth using when most of the ingredients could be weighed
   const weighable = recipe.ingredients.length > 0 && calc.missing.length <= recipe.ingredients.length * 0.3 && calc.grams > 0;
   const base = {
@@ -750,7 +715,6 @@ export function recipeNutrition(recipe: {
     notCounted: calc.notCounted,
     products,
     items: calc.items,
-    estimated: calc.estimated,
     missingShare: calc.missingGrams > 0 ? calc.missingGrams / (calc.missingGrams + calc.grams) : 0,
     counted: calc.counted,
     ingredientCount: recipe.ingredients.length,
