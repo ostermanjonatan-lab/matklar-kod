@@ -38,6 +38,10 @@ const CASES: [string, number, string][] = [
   ['Gräddfil', 4, '2 dl gräddfil'],
   ['Matlagningsgrädde', 4, '2 ½ dl matlagningsgrädde'],
   ['Svartpeppar', 4, '1 krm svartpeppar'],
+  ['Ruccola', 4, '70 g ruccola'],
+  ['Ruccola', 2, '35 g ruccola'],
+  ['Parmesan', 4, '50 g parmesan'],
+  ['Riven parmesan', 6, '80 g riven parmesan'],
   // None
   ['500 g Laxfilé', 4, '-'],
   ['Salt efter smak', 4, '-'],
