@@ -133,7 +133,8 @@ export const STANDARD_PORTIONS: StandardPortion[] = [
   R(['oliver', 'kalamataoliver', 'gröna oliver', 'svarta oliver', 'soltorkade tomater', 'jalapeños', 'inlagd gurka', 'pepparrot'], 1, 'dl'),
 ];
 
-const roundGrams = (g: number) => (g < 50 ? Math.round(g / 5) * 5 : g < 200 ? Math.round(g / 10) * 10 : g < 1000 ? Math.round(g / 50) * 50 : Math.round(g / 100) * 100);
+// Fine enough that whole portions come out even: 1 × 125 g is 125 g and 3 × 125 g is 375 g
+const roundGrams = (g: number) => (g < 250 ? Math.round(g / 5) * 5 : g < 2000 ? Math.round(g / 25) * 25 : Math.round(g / 50) * 50);
 
 /** The words of a name, without what is in brackets or after a comma ("Laxfilé (utan skinn), gärna MSC"). */
 const nameWords = (name: string) =>
