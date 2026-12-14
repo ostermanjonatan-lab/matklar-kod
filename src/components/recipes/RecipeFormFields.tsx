@@ -285,34 +285,34 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
               />
             )}
             {!reorderingIngredients && portionSuggestions.length > 0 && (
-              <div className="mt-3">
+              <div className="mt-2">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-stone-500">
-                    Utan mängd. Standardportion för {portions} {portions === 1 ? 'portion' : 'portioner'}.
+                  <p className="text-sm text-stone-500">
+                    Utan mängd, standard för {portions} {portions === 1 ? 'portion' : 'portioner'}
                   </p>
                   {portionSuggestions.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setIngredientsText(fillStandardPortions(ingredientsText, portionSuggestions))}
-                      className="shrink-0 min-h-[36px] text-xs font-semibold text-[#284235] touch-manipulation"
+                      className="shrink-0 min-h-[36px] text-sm font-semibold text-[#284235] touch-manipulation"
                     >
                       Fyll i alla
                     </button>
                   )}
                 </div>
-                <ul className="mt-1 border-y border-[#EBE7DF] divide-y divide-[#EBE7DF]">
+                <ul className="divide-y divide-[#EBE7DF] border-y border-[#EBE7DF]">
                   {portionSuggestions.map((s) => (
                     <li key={s.line}>
                       <button
                         type="button"
                         onClick={() => setIngredientsText(fillStandardPortions(ingredientsText, [s]))}
                         aria-label={`Lägg till ${s.label}`}
-                        className="w-full flex items-center justify-between gap-3 min-h-[44px] text-left text-sm touch-manipulation active:bg-stone-50"
+                        className="w-full flex items-center justify-between gap-3 min-h-[38px] text-left text-sm touch-manipulation active:bg-stone-50"
                       >
                         <span className="min-w-0 truncate text-stone-800">{s.name}</span>
-                        <span className="shrink-0 inline-flex items-center gap-1.5 font-semibold text-[#284235] tabular-nums">
+                        <span className="shrink-0 inline-flex items-center gap-1 font-semibold text-[#284235] tabular-nums">
                           {s.amountText}
-                          <Plus className="w-4 h-4" />
+                          <Plus className="w-3.5 h-3.5" />
                         </span>
                       </button>
                     </li>
