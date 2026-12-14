@@ -77,7 +77,9 @@ export const STANDARD_PORTIONS: StandardPortion[] = [
     amount: 0.75,
     unit: 'dl',
   },
-  { words: ['kokt ris'], amount: 2, unit: 'dl' },
+  // Already cooked, about three times the weight
+  { words: ['kokt ris', 'kokt basmatiris', 'kokt jasminris', 'kokt fullkornsris', 'kokt bulgur', 'kokt quinoa', 'kokt couscous', 'kokt matvete'], amount: 2, unit: 'dl' },
+  { words: ['kokt pasta', 'kokt spaghetti', 'kokta nudlar', 'kokta makaroner'], amount: 200, unit: 'g' },
 
   // Bread for the meal
   { words: ['tortillabröd', 'tortillas', 'tortilla', 'mjuka tortillas'], amount: 2, unit: 'st' },
@@ -145,7 +147,9 @@ const nameWords = (name: string) =>
 /** The standard portion for an ingredient's name, or null when it has none. */
 export function findStandardPortion(name: string): StandardPortion | null {
   const words = nameWords(name);
-  const text = ` ${words.join(' ')} `;
+  // "Basmatiris, kokt" and "Ris (kokt)" are cooked rice too: read as "kokt basmatiris"
+  const cooked = /(?<![a-zåäö])kokt[a]?(?![a-zåäö])/i.test(name) && !words.some((w) => /^kokt[a]?$/.test(w));
+  const text = ` ${cooked ? words.map((w) => `kokt ${w}`).join(' ') + ' ' : ''}${words.join(' ')} `;
   let best: StandardPortion | null = null;
   let bestLength = 0;
   for (const portion of STANDARD_PORTIONS) {
