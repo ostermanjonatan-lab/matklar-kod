@@ -9,6 +9,8 @@ export interface PortionSuggestion {
   name: string;
   amount: number;
   unit: string;
+  /** "500 g" */
+  amountText: string;
   /** "500 g laxfilé" */
   label: string;
 }
@@ -28,7 +30,7 @@ export function standardPortionSuggestions(text: string, servings: number): Port
     const portion = standardAmount(parsed.name, servings);
     if (!portion) return;
     const amount = `${formatAmount(portion.amount)} ${formatUnit(portion.unit, portion.amount)}`.trim();
-    result.push({ line, name: parsed.name, amount: portion.amount, unit: portion.unit, label: `${amount} ${parsed.name.toLowerCase()}` });
+    result.push({ line, name: parsed.name, amount: portion.amount, unit: portion.unit, amountText: amount, label: `${amount} ${parsed.name.toLowerCase()}` });
   });
   return result;
 }
