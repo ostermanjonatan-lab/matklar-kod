@@ -10,6 +10,8 @@ export interface SubcategorySelectorProps {
   values?: string[];
   value?: string;
   onChange: (values: string[]) => void;
+  /** Suggestions folded away from the start, also when nothing is chosen */
+  foldSuggestions?: boolean;
 }
 
 export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
@@ -17,12 +19,14 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
   values,
   value,
   onChange,
+  foldSuggestions = false,
 }) => {
   const { recipes, customSubcategories, addCustomSubcategory, removeCustomSubcategory } = useRecipes();
   const [isAddingNew, setIsAddingNew] = useState<boolean>(false);
   const [customInput, setCustomInput] = useState<string>('');
   // Suggestions are folded away once something is chosen, so the form stays short
   const [showSuggestions, setShowSuggestions] = useState<boolean>(() => {
+    if (foldSuggestions) return false;
     const initial = Array.isArray(values) ? values : typeof value === 'string' ? value.split(',') : [];
     return initial.filter((v) => v.trim()).length === 0;
   });

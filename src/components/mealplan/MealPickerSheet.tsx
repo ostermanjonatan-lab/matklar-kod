@@ -190,7 +190,7 @@ export function MealPickerSheet({ pickerTab, pickerState, weekDates, setPickerSt
 
             {/* Subcategories, so the meal counts in the statistics ("Sushi" as Fisk) */}
             <div>
-              <SubcategorySelector category="Middag" values={customMealSubcategories} onChange={setCustomMealSubcategories} />
+              <SubcategorySelector category="Middag" values={customMealSubcategories} onChange={setCustomMealSubcategories} foldSuggestions />
             </div>
 
             <div className="pt-3">
