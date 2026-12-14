@@ -4,7 +4,8 @@ import type { CoverFocus, RecipeCategory, RecipeDifficulty } from '../../types/r
 import { CoverFocusEditor } from './CoverFocusEditor';
 import { DurationInput } from './DurationInput';
 import { coverFocusStyle } from '../../utils/coverFocus';
-import { Camera, ImagePlus, Loader2, Move, Trash2 } from 'lucide-react';
+import { Camera, ImagePlus, Loader2, Move, Plus, Trash2 } from 'lucide-react';
+import { fillStandardPortions, standardPortionSuggestions } from '../../utils/standardPortionLines';
 import { DifficultyPicker } from './DifficultyPicker';
 import { SubcategorySelector } from './SubcategorySelector';
 import { ReorderLines } from './ReorderLines';
@@ -115,6 +116,9 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
   const label = 'font-bold text-stone-800 block mb-1 text-xs';
   const parsedIngredients = { length: ingredientCount };
   const parsedInstructions = { length: stepCount };
+  // Ingredients typed without an amount that have a standard portion ("Laxfilé" gets 500 g for 4)
+  const portions = Number(servings) > 0 ? Number(servings) : defaultServings;
+  const portionSuggestions = React.useMemo(() => standardPortionSuggestions(ingredientsText, portions), [ingredientsText, portions]);
 
   return (
     <>
@@ -279,6 +283,33 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
                 placeholder={'400 g spaghetti\n200 g guanciale\n4 äggulor'}
                 className={`${field} py-3 leading-relaxed`}
               />
+            )}
+            {!reorderingIngredients && portionSuggestions.length > 0 && (
+              <div className="mt-2">
+                <p className="text-xs text-stone-500">Utan mängd. Tryck för en standardportion till {portions} {portions === 1 ? 'portion' : 'portioner'}.</p>
+                <div className="flex flex-wrap gap-x-4">
+                  {portionSuggestions.map((s) => (
+                    <button
+                      key={s.line}
+                      type="button"
+                      onClick={() => setIngredientsText(fillStandardPortions(ingredientsText, [s]))}
+                      className="inline-flex items-center gap-1 min-h-[40px] text-sm font-semibold text-[#284235] touch-manipulation"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      {s.label}
+                    </button>
+                  ))}
+                  {portionSuggestions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setIngredientsText(fillStandardPortions(ingredientsText, portionSuggestions))}
+                      className="min-h-[40px] text-sm font-semibold text-stone-600 underline underline-offset-2 touch-manipulation"
+                    >
+                      Fyll i alla
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
           </div>
 
