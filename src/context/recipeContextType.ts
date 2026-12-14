@@ -60,7 +60,9 @@ export interface RecipeContextType {
     dayName: MealPlanDay['dayName'],
     mealType: 'lunch' | 'dinner',
     recipeId: string | null,
-    customText?: string
+    customText?: string,
+    /** For a meal written in words: its subcategories, for the statistics */
+    customSubcategories?: string[]
   ) => void;
   setMealPlanServings: (
     dayName: MealPlanDay['dayName'],
@@ -71,7 +73,9 @@ export interface RecipeContextType {
     dateStr: string,
     mealType: 'lunch' | 'dinner',
     recipeId: string | null,
-    customText?: string
+    customText?: string,
+    /** For a meal written in words: its subcategories, for the statistics */
+    customSubcategories?: string[]
   ) => void;
   /** More dishes at a day's dinner, each a recipe with its own portions */
   addDinnerExtra: (dateStr: string, recipeId: string) => void;

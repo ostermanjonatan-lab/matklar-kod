@@ -36,6 +36,8 @@ export async function pushMealPlanToSupabase(mealPlan: MealPlanDay[], householdI
         if (!missingMealPlanColumns.has('dinner_extras')) row.dinner_extras = cleanDinnerExtras(day?.dinnerExtras);
         if (!missingMealPlanColumns.has('dinner_servings')) row.dinner_servings = day?.dinnerServings || null;
         if (!missingMealPlanColumns.has('lunch_servings')) row.lunch_servings = day?.lunchServings || null;
+        if (!missingMealPlanColumns.has('custom_lunch_subcategories')) row.custom_lunch_subcategories = day?.customLunch?.trim() ? cleanSubcategories(day.customLunchSubcategories) : [];
+        if (!missingMealPlanColumns.has('custom_dinner_subcategories')) row.custom_dinner_subcategories = day?.customDinner?.trim() ? cleanSubcategories(day.customDinnerSubcategories) : [];
         return row;
       });
       const { error } = await supabase.from('meal_plans').upsert(withOptional);
@@ -56,7 +58,13 @@ export async function pushMealPlanToSupabase(mealPlan: MealPlanDay[], householdI
 }
 
 /** Columns of meal_plans added after the first version, which a household's table may lack */
-const OPTIONAL_MEAL_PLAN_COLUMNS = ['dinner_extras', 'dinner_servings', 'lunch_servings'] as const;
+const OPTIONAL_MEAL_PLAN_COLUMNS = ['dinner_extras', 'dinner_servings', 'lunch_servings', 'custom_lunch_subcategories', 'custom_dinner_subcategories'] as const;
+
+/** Subcategories saved with a meal written in words: names only, each once */
+export function cleanSubcategories(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((v): v is string => typeof v === 'string').map((v) => v.trim()).filter(Boolean))].slice(0, 20);
+}
 const missingMealPlanColumns = new Set<string>();
 
 /** A number of portions saved in a row, or undefined when the row has none (this device's are kept) */

@@ -84,6 +84,9 @@ export function normalizeMealPlan(
       lunchServings: d.lunchServings && d.lunchServings > 0 ? d.lunchServings : 2,
       customDinner: d.customDinner || '',
       customLunch: d.customLunch || '',
+      // Only with a meal written in words
+      ...(d.customDinner?.trim() && d.customDinnerSubcategories?.length ? { customDinnerSubcategories: d.customDinnerSubcategories } : {}),
+      ...(d.customLunch?.trim() && d.customLunchSubcategories?.length ? { customLunchSubcategories: d.customLunchSubcategories } : {}),
       dinnerExtras: hasDinner ? cleanDinnerExtras(d.dinnerExtras, recipeIdSet ? (id) => recipeIdSet.has(id) : undefined) : [],
       };
     })

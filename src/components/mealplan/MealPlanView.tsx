@@ -285,6 +285,8 @@ export const MealPlanView: React.FC = () => {
 
   const [pickerTab, setPickerTab] = useState<'recipe' | 'custom'>('recipe');
   const [customMealInput, setCustomMealInput] = useState<string>('');
+  // Subcategories of the meal written in words, for the statistics
+  const [customMealSubcategories, setCustomMealSubcategories] = useState<string[]>([]);
 
   // Clear week modal
   const [showClearWeekModal, setShowClearWeekModal] = useState<boolean>(false);
@@ -391,7 +393,7 @@ export const MealPlanView: React.FC = () => {
     if (!pickerState) return;
     const trimmed = customMealInput.trim();
     if (!trimmed) return;
-    setMealPlanForDay(pickerState.dayName, pickerState.mealType, null, trimmed);
+    setMealPlanForDay(pickerState.dayName, pickerState.mealType, null, trimmed, customMealSubcategories);
     setPickerState(null);
   };
 
@@ -569,6 +571,9 @@ export const MealPlanView: React.FC = () => {
     const dayObj = mealPlan.find((d) => d.dayName === dayName);
     const existingCustom = mealType === 'dinner' ? dayObj?.customDinner : dayObj?.customLunch;
     setCustomMealInput(existingCustom || '');
+    setCustomMealSubcategories(
+      (existingCustom && (mealType === 'dinner' ? dayObj?.customDinnerSubcategories : dayObj?.customLunchSubcategories)) || []
+    );
     setPickerTab(existingCustom ? 'custom' : 'recipe');
     setPickerState({
       isOpen: true,
@@ -873,7 +878,7 @@ export const MealPlanView: React.FC = () => {
 
       {/* Choosing a meal: a recipe, leftovers or something of your own */}
       {pickerState && (
-        <MealPickerSheet pickerTab={pickerTab} pickerState={pickerState} weekDates={weekDates} setPickerState={setPickerState} setRandomFor={setRandomFor} leftoverChoices={leftoverChoices} setMealPlanForDay={setMealPlanForDay} setPickerTab={setPickerTab} recipes={recipes} mealPlan={mealPlan} handleSelectRecipe={handleSelectRecipe} customMealInput={customMealInput} setCustomMealInput={setCustomMealInput} handleSaveCustomMeal={handleSaveCustomMeal} />
+        <MealPickerSheet pickerTab={pickerTab} pickerState={pickerState} weekDates={weekDates} setPickerState={setPickerState} setRandomFor={setRandomFor} leftoverChoices={leftoverChoices} setMealPlanForDay={setMealPlanForDay} setPickerTab={setPickerTab} recipes={recipes} mealPlan={mealPlan} handleSelectRecipe={handleSelectRecipe} customMealInput={customMealInput} setCustomMealInput={setCustomMealInput} customMealSubcategories={customMealSubcategories} setCustomMealSubcategories={setCustomMealSubcategories} handleSaveCustomMeal={handleSaveCustomMeal} />
       )}
 
       {/* Slumpa with animation, among the dinner recipes */}

@@ -35,6 +35,11 @@ export function keepLocalPlanFields(remote: MealPlanDay[] | undefined, local: Me
       dinnerExtras: d.dinnerExtras ?? own?.dinnerExtras ?? [],
       dinnerServings: d.dinnerServings ?? own?.dinnerServings,
       lunchServings: d.lunchServings ?? own?.lunchServings,
+      // Without the column, this device's are kept while the meal is the same
+      customDinnerSubcategories:
+        d.customDinnerSubcategories ?? (own?.customDinner === d.customDinner ? own?.customDinnerSubcategories : undefined),
+      customLunchSubcategories:
+        d.customLunchSubcategories ?? (own?.customLunch === d.customLunch ? own?.customLunchSubcategories : undefined),
     };
   });
 }

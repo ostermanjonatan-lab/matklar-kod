@@ -3,7 +3,7 @@ import { getSupabase } from './supabaseClient';
 import type { Recipe, MealPlanDay, ShoppingItem, Household, UserProfile } from '../types/recipe';
 import { normalizeIngredientKey, addShoppingAmounts } from '../utils/shoppingAggregator';
 import { mapRowToRecipe } from './sync/recipes';
-import { servingsFromRow, dateFromMealPlanRowId, migrateLegacyMealPlanRows } from './sync/mealPlan';
+import { servingsFromRow, cleanSubcategories, dateFromMealPlanRowId, migrateLegacyMealPlanRows } from './sync/mealPlan';
 import { mapRowToShoppingItem, deleteShoppingItemsFromSupabase } from './sync/shopping';
 export { broadcastLocalChange, subscribeToLocalChanges } from './sync/localChannel';
 export type { SyncMessageType } from './sync/localChannel';
@@ -97,6 +97,8 @@ export async function fetchHouseholdDataFromSupabase(householdId: string): Promi
           dinnerServings: servingsFromRow(row.dinner_servings),
           lunchServings: servingsFromRow(row.lunch_servings),
           dinnerExtras: 'dinner_extras' in row ? cleanDinnerExtras(row.dinner_extras) : undefined,
+          customLunchSubcategories: 'custom_lunch_subcategories' in row ? cleanSubcategories(row.custom_lunch_subcategories) : undefined,
+          customDinnerSubcategories: 'custom_dinner_subcategories' in row ? cleanSubcategories(row.custom_dinner_subcategories) : undefined,
         }));
       const migrated = await migrateLegacyMealPlanRows(householdId, mealPlansRes.data);
       result.mealPlan = [...dated, ...migrated];

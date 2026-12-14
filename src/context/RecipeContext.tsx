@@ -580,8 +580,12 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     dateStr: string,
     mealType: 'lunch' | 'dinner',
     recipeId: string | null,
-    customText?: string
+    customText?: string,
+    customSubcategories?: string[]
   ) => {
+    // The subcategories of a meal written in words go with it, and go when it does
+    const subcats = (text: string | undefined, beforeText: string | undefined, before?: string[]) =>
+      !text?.trim() ? undefined : customSubcategories ?? (text.trim() === beforeText?.trim() ? before : undefined);
     updatePlanDay(dateStr, (item) =>
       mealType === 'dinner'
         ? {
@@ -593,6 +597,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
               : {}),
             dinnerRecipeId: recipeId,
             customDinner: customText !== undefined ? customText : (recipeId ? '' : item.customDinner || ''),
+            customDinnerSubcategories: subcats(customText !== undefined ? customText : (recipeId ? '' : item.customDinner), item.customDinner, item.customDinnerSubcategories),
             // Without a dinner the dishes that went with it go too
             ...(!recipeId && !customText?.trim()
               ? { dinnerExtras: [] }
@@ -602,6 +607,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             ...item,
             lunchRecipeId: recipeId,
             customLunch: customText !== undefined ? customText : (recipeId ? '' : item.customLunch || ''),
+            customLunchSubcategories: subcats(customText !== undefined ? customText : (recipeId ? '' : item.customLunch), item.customLunch, item.customLunchSubcategories),
           }
     );
   }, [updatePlanDay]);
@@ -610,10 +616,11 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     dayName: MealPlanDay['dayName'],
     mealType: 'lunch' | 'dinner',
     recipeId: string | null,
-    customText?: string
+    customText?: string,
+    customSubcategories?: string[]
   ) => {
     const date = getWeekDates(planWeekStart)[WEEKDAY_NAMES.indexOf(dayName)];
-    if (date) setMealPlanForDate(date, mealType, recipeId, customText);
+    if (date) setMealPlanForDate(date, mealType, recipeId, customText, customSubcategories);
   }, [planWeekStart, setMealPlanForDate]);
 
   const setMealPlanServings = useCallback((

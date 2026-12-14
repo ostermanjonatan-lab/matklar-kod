@@ -29,12 +29,30 @@ const KINDS = ['Fisk', 'Skaldjur', 'Kyckling', 'Nöt', 'Fläsk', 'Lamm', 'Vilt',
 const OTHER = 'Annat';
 
 function kindOf(recipe: Recipe): string {
-  const subcats = getRecipeSubcategories(recipe);
   // Older recipes may have their meat only in the name and ingredients
-  const meat = detectMeatKinds(recipe.title, recipe.ingredients.map((i) => i.name));
+  return kindFrom(getRecipeSubcategories(recipe), detectMeatKinds(recipe.title, recipe.ingredients.map((i) => i.name)));
+}
+
+function kindFrom(subcats: string[], meat: string[]): string {
   const has = (k: string) =>
     subcats.includes(k) || (k === 'Vegetariskt' && subcats.includes('Veganskt')) || meat.includes(k);
   return KINDS.find(has) ?? OTHER;
+}
+
+/**
+ * The kind of a meal written in words, from the subcategories chosen for it or the meat in its
+ * name ("Fiskpinnar"). Null when it has neither: Hämtmat or Rester say nothing about the kind.
+ */
+const NAMED_KINDS: [RegExp, string][] = [
+  [/kyckling|kalkon/i, 'Kyckling'],
+  [/fisk|lax|torsk|sej|kolja|tonfisk|makrill|sill|strömming|rödspätta|abborre|gös/i, 'Fisk'],
+  [/räk|skaldjur|mussl|hummer|krabba|kräft|scampi|gambas|bläckfisk/i, 'Skaldjur'],
+];
+
+function customKindOf(name: string, subcats: string[] = []): string | null {
+  const meat = [...NAMED_KINDS.filter(([re]) => re.test(name)).map(([, kind]) => kind), ...detectMeatKinds(name, [])];
+  if (subcats.length === 0 && meat.length === 0) return null;
+  return kindFrom(subcats, meat);
 }
 
 /**
@@ -100,6 +118,8 @@ export const StatsView: React.FC<StatsViewProps> = ({ today, recipes, getMealPla
     >();
     let dinners = 0;
     let custom = 0;
+    // The dinners counted under Sorter: those after recipes and the own meals with a kind
+    let kinded = 0;
     let first: string | null = null;
     for (let date = from; date <= yesterday; date = addDaysISO(date, 1)) {
       const day = getMealPlanForDate(date);
@@ -114,9 +134,15 @@ export const StatsView: React.FC<StatsViewProps> = ({ today, recipes, getMealPla
         } else counts.set(recipe.id, { recipe, count: 1, last: date });
         const kind = kindOf(recipe);
         kinds.set(kind, (kinds.get(kind) || 0) + 1);
+        kinded++;
       } else if (day?.customDinner?.trim()) {
         custom++;
         first ??= date;
+        const customKind = customKindOf(day.customDinner, day.customDinnerSubcategories);
+        if (customKind) {
+          kinds.set(customKind, (kinds.get(customKind) || 0) + 1);
+          kinded++;
+        }
         const { group: name, place } = customGroupOf(day.customDinner);
         // Pizza and pizza are the same meal
         const key = name.toLowerCase();
@@ -154,11 +180,11 @@ export const StatsView: React.FC<StatsViewProps> = ({ today, recipes, getMealPla
           .join(', '),
       }));
     // "Allt" starts at the first planned day, the others at the start of the period
-    return { from: period === 'all' ? first : from, yesterday, dinners, custom, top, kindRows, customRows };
+    return { from: period === 'all' ? first : from, yesterday, dinners, custom, kinded, top, kindRows, customRows };
   }, [period, today, recipes, getMealPlanForDate]);
 
   const maxKind = Math.max(1, ...stats.kindRows.map((r) => r.count));
-  const percent = (n: number) => `${Math.round((n / stats.dinners) * 100)} %`;
+  const percent = (n: number) => `${Math.round((n / Math.max(1, stats.kinded)) * 100)} %`;
   const range =
     stats.from && stats.from <= stats.yesterday ? `${formatDayMonth(stats.from)} till ${formatDayMonth(stats.yesterday)}` : null;
 
@@ -228,8 +254,10 @@ export const StatsView: React.FC<StatsViewProps> = ({ today, recipes, getMealPla
             ))}
           </ol>
           </section>
+          </>
+          )}
 
-
+          {stats.kindRows.length > 0 && (
           <section>
           {/* 2. The kinds of dinner, one bar each */}
           <h2 className="mt-8 lg:mt-6 font-serif font-bold text-lg text-stone-900">Sorter</h2>
@@ -250,7 +278,6 @@ export const StatsView: React.FC<StatsViewProps> = ({ today, recipes, getMealPla
             ))}
           </ul>
           </section>
-          </>
           )}
 
           {stats.customRows.length > 0 && (

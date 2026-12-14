@@ -105,6 +105,8 @@ create table if not exists meal_plans (
   custom_lunch text,
   custom_dinner text,
   dinner_extras jsonb default '[]'::jsonb,
+  custom_lunch_subcategories jsonb default '[]'::jsonb,
+  custom_dinner_subcategories jsonb default '[]'::jsonb,
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
@@ -124,6 +126,8 @@ create table if not exists shopping_items (
 alter table meal_plans add column if not exists dinner_extras jsonb default '[]'::jsonb;
 alter table meal_plans add column if not exists dinner_servings integer;
 alter table meal_plans add column if not exists lunch_servings integer;
+alter table meal_plans add column if not exists custom_lunch_subcategories jsonb default '[]'::jsonb;
+alter table meal_plans add column if not exists custom_dinner_subcategories jsonb default '[]'::jsonb;
 
 alter publication supabase_realtime add table recipes;
 alter publication supabase_realtime add table meal_plans;

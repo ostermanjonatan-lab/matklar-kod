@@ -4,6 +4,7 @@ import { Dices, X } from 'lucide-react';
 import { leftoverLunchText } from '../../utils/leftovers';
 import { LunchboxIcon } from '../icons/LunchboxIcon';
 import { DinnerBrowser } from '../recipes/DinnerBrowser';
+import { SubcategorySelector } from '../recipes/SubcategorySelector';
 import type { MealPlanDay, Recipe } from '../../types/recipe';
 
 export interface MealPickerSheetProps {
@@ -13,17 +14,19 @@ export interface MealPickerSheetProps {
   setPickerState: React.Dispatch<React.SetStateAction<{ isOpen: boolean; dayName: MealPlanDay['dayName']; mealType: 'lunch' | 'dinner'; extra?: boolean; } | null>>;
   setRandomFor: React.Dispatch<React.SetStateAction<{ dayName: MealPlanDay['dayName']; mealType: 'lunch' | 'dinner'; } | null>>;
   leftoverChoices: (lunchDate: string) => { date: string; title: string; }[];
-  setMealPlanForDay: (dayName: MealPlanDay['dayName'], mealType: 'lunch' | 'dinner', recipeId: string | null, customText?: string) => void;
+  setMealPlanForDay: (dayName: MealPlanDay['dayName'], mealType: 'lunch' | 'dinner', recipeId: string | null, customText?: string, customSubcategories?: string[]) => void;
   setPickerTab: React.Dispatch<React.SetStateAction<'recipe' | 'custom'>>;
   recipes: Recipe[];
   mealPlan: MealPlanDay[];
   handleSelectRecipe: (recipeId: string) => void;
   customMealInput: string;
   setCustomMealInput: React.Dispatch<React.SetStateAction<string>>;
+  customMealSubcategories: string[];
+  setCustomMealSubcategories: (values: string[]) => void;
   handleSaveCustomMeal: () => void;
 }
 
-export function MealPickerSheet({ pickerTab, pickerState, weekDates, setPickerState, setRandomFor, leftoverChoices, setMealPlanForDay, setPickerTab, recipes, mealPlan, handleSelectRecipe, customMealInput, setCustomMealInput, handleSaveCustomMeal }: MealPickerSheetProps) {
+export function MealPickerSheet({ pickerTab, pickerState, weekDates, setPickerState, setRandomFor, leftoverChoices, setMealPlanForDay, setPickerTab, recipes, mealPlan, handleSelectRecipe, customMealInput, setCustomMealInput, customMealSubcategories, setCustomMealSubcategories, handleSaveCustomMeal }: MealPickerSheetProps) {
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in font-sans">
       <div
@@ -183,6 +186,11 @@ export function MealPickerSheet({ pickerTab, pickerState, weekDates, setPickerSt
                   )
                 )}
               </div>
+            </div>
+
+            {/* Subcategories, so the meal counts in the statistics ("Sushi" as Fisk) */}
+            <div>
+              <SubcategorySelector category="Middag" values={customMealSubcategories} onChange={setCustomMealSubcategories} />
             </div>
 
             <div className="pt-3">

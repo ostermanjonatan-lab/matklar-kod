@@ -67,6 +67,8 @@ CREATE TABLE IF NOT EXISTS public.meal_plans (
   dinner_extras JSONB DEFAULT '[]'::jsonb,
   dinner_servings INTEGER,
   lunch_servings INTEGER,
+  custom_lunch_subcategories JSONB DEFAULT '[]'::jsonb,
+  custom_dinner_subcategories JSONB DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -76,6 +78,9 @@ ALTER TABLE public.meal_plans ADD COLUMN IF NOT EXISTS dinner_extras JSONB DEFAU
 -- Portionerna för middag och lunch, så att de synkas i hushållet (1.0.222)
 ALTER TABLE public.meal_plans ADD COLUMN IF NOT EXISTS dinner_servings INTEGER;
 ALTER TABLE public.meal_plans ADD COLUMN IF NOT EXISTS lunch_servings INTEGER;
+-- Underkategorier för egna måltider (t.ex. Sushi som Fisk), så att de räknas i statistiken (1.0.246)
+ALTER TABLE public.meal_plans ADD COLUMN IF NOT EXISTS custom_lunch_subcategories JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE public.meal_plans ADD COLUMN IF NOT EXISTS custom_dinner_subcategories JSONB DEFAULT '[]'::jsonb;
 
 -- 5. Skapa tabell för Inköpslista
 CREATE TABLE IF NOT EXISTS public.shopping_items (

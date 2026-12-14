@@ -203,6 +203,9 @@ export interface MealPlanDay {
   dinnerServings?: number;
   customLunch?: string;
   customDinner?: string;
+  /** Subcategories of a meal written in words ("Sushi" as Fisk), so it counts in the statistics */
+  customLunchSubcategories?: string[];
+  customDinnerSubcategories?: string[];
   /** More dishes at the dinner, each with its own portions (the dips to baked potatoes) */
   dinnerExtras?: DinnerExtra[];
 }
