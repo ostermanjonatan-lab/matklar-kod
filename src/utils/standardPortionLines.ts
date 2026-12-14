@@ -22,8 +22,9 @@ export function standardPortionSuggestions(text: string, servings: number): Port
   text.split('\n').forEach((raw, line) => {
     const trimmed = stripBullet(raw.trim());
     if (!trimmed || isTypedSectionHeading(trimmed)) return;
-    const parsed = parseIngredientLine(trimmed);
-    if (!parsed || parsed.amount !== null || (parsed.unit || '').trim()) return;
+    // A line the reading takes for noise ("Matlagningsgrädde") is kept as it is, as in the list
+    const parsed = parseIngredientLine(trimmed) ?? { name: trimmed, amount: null, unit: /\befter smak\b/i.test(trimmed) ? 'efter smak' : '' };
+    if (parsed.amount !== null || (parsed.unit || '').trim()) return;
     const portion = standardAmount(parsed.name, servings);
     if (!portion) return;
     const amount = `${formatAmount(portion.amount)} ${formatUnit(portion.unit, portion.amount)}`.trim();
