@@ -12,6 +12,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.243',
+    date: '2026-12-14',
+    text: 'Gör så här kan ha rubriker som ingredienserna. Skriv rubriken på en egen rad med kolon, som Tomatsås:, och recept från sidor som delar upp stegen får rubrikerna direkt. När en ingrediens som laxfilé eller potatis saknar mängd föreslår formuläret en standardportion efter antal portioner.',
+  },
+  {
     version: '1.0.242',
     date: '2026-12-10',
     text: 'Gör så här hittar fler ingredienser. Köttet, morötterna, köttfärsen, mjölet och sockret får sin mängd, långa varunamn som en grekisk yoghurt känns igen och salt i tomatsåsen tar saltet från tomatsåsens del. Löken är aldrig vitlöken, och ord som färsk eller rubriken Tomatsås får inte längre någon mängd.',
