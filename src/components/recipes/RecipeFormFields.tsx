@@ -4,7 +4,7 @@ import type { CoverFocus, RecipeCategory, RecipeDifficulty } from '../../types/r
 import { CoverFocusEditor } from './CoverFocusEditor';
 import { DurationInput } from './DurationInput';
 import { coverFocusStyle } from '../../utils/coverFocus';
-import { Camera, ImagePlus, Loader2, Move, Plus, Trash2 } from 'lucide-react';
+import { Camera, ChevronDown, ImagePlus, Loader2, Move, Plus, Trash2 } from 'lucide-react';
 import { fillStandardPortions, standardPortionSuggestions } from '../../utils/standardPortionLines';
 import { DifficultyPicker } from './DifficultyPicker';
 import { SubcategorySelector } from './SubcategorySelector';
@@ -107,6 +107,8 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
   const [adjustingImage, setAdjustingImage] = useState(false);
   // The ingredients as a list whose order can be changed by dragging
   const [reorderingIngredients, setReorderingIngredients] = useState(false);
+  // The standard portions, one per ingredient, shown when unfolded
+  const [showPortions, setShowPortions] = useState(false);
   // A new picture starts in the middle again
   const setPicture = (url: string) => {
     if (url !== coverImageUrl) setCoverFocus(undefined);
@@ -287,19 +289,28 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
             {!reorderingIngredients && portionSuggestions.length > 0 && (
               <div className="mt-2">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-stone-500">
-                    Utan mängd, standard för {portions} {portions === 1 ? 'portion' : 'portioner'}
-                  </p>
-                  {portionSuggestions.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setIngredientsText(fillStandardPortions(ingredientsText, portionSuggestions))}
-                      className="shrink-0 min-h-[36px] text-sm font-semibold text-[#284235] touch-manipulation"
-                    >
-                      Fyll i alla
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowPortions((v) => !v)}
+                    aria-expanded={showPortions}
+                    className="flex-1 min-w-0 flex items-center gap-1.5 min-h-[36px] text-left text-sm text-stone-600 touch-manipulation"
+                  >
+                    <span className="truncate">
+                      {portionSuggestions.length} utan mängd
+                    </span>
+                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${showPortions ? 'rotate-180' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIngredientsText(fillStandardPortions(ingredientsText, portionSuggestions))}
+                    className="shrink-0 min-h-[36px] text-sm font-semibold text-[#284235] touch-manipulation"
+                  >
+                    {portionSuggestions.length > 1 ? 'Fyll i alla' : 'Fyll i'}
+                  </button>
                 </div>
+                {showPortions && (
+                <>
+                <p className="text-xs text-stone-500 mb-1">Standard för {portions} {portions === 1 ? 'portion' : 'portioner'}. Tryck på en rad för att lägga till den.</p>
                 <ul className="divide-y divide-[#EBE7DF] border-y border-[#EBE7DF]">
                   {portionSuggestions.map((s) => (
                     <li key={s.line}>
@@ -318,6 +329,8 @@ export const RecipeFormFields: React.FC<RecipeFormFieldsProps> = ({
                     </li>
                   ))}
                 </ul>
+                </>
+                )}
               </div>
             )}
           </div>
