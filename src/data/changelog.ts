@@ -12,9 +12,9 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.0.244',
+    version: '1.0.245',
     date: '2026-12-14',
-    text: 'Gör så här kan ha rubriker som ingredienserna. Skriv rubriken på en egen rad med kolon, som Tomatsås:, och recept från sidor som delar upp stegen får rubrikerna direkt. När en ingrediens saknar mängd föreslår formuläret en standardmängd efter antal portioner, både för det som äts per portion, som laxfilé och potatis, och för det som hör till hela receptet, som smör, stenbitsrom, lök, örter och kryddor.',
+    text: 'Gör så här kan ha rubriker som ingredienserna. Skriv rubriken på en egen rad med kolon, som Tomatsås:, och recept från sidor som delar upp stegen får rubrikerna direkt. När en ingrediens saknar mängd föreslår formuläret en standardmängd efter antal portioner, både för det som äts per portion, som laxfilé och potatis, och för det som hör till hela receptet, som smör, stenbitsrom, lök, örter och kryddor. Förslagen fälls ut under ingredienserna och går jämnt ut per portion.',
   },
   {
     version: '1.0.242',
