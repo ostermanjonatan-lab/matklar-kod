@@ -129,6 +129,17 @@ export const NutritionPanel: React.FC<{ recipe: Recipe; servings: number }> = ({
                   Förpackningens värden från Open Food Facts för {nutrition.products.map((p) => `${p.ingredient} (${p.name}${p.brand ? `, ${p.brand}` : ''})`).join(', ')}.
                 </p>
               )}
+              {worksOut && nutrition.estimated.length > 0 && (
+                <div className="mt-2 text-xs text-stone-500 leading-relaxed">
+                  <p className="font-semibold text-stone-600">Uppskattad mängd, en vanlig portion</p>
+                  <p>
+                    {nutrition.estimated
+                      .map((e) => `${formatIngredientName(e.name, null, '').toLowerCase()} ${Math.round((e.grams * servings) / (recipe.servings || 4)).toLocaleString('sv-SE')}\u00a0g`)
+                      .join(', ')}
+                    . Skriv in mängden i receptet för ett säkrare värde.
+                  </p>
+                </div>
+              )}
               {groups.length > 0 && (
                 <div className="mt-2 text-xs text-stone-500 leading-relaxed">
                   <p className="font-semibold text-stone-600">Inte med i uträkningen</p>
