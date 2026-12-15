@@ -1,0 +1,7 @@
+{"level": 3, "use": "personal", "core": "varor att köpa, bocka av, lägga till vara, rensa avbockade, antal kvar", "asked": "none", "theme": null, "manner": null, "build": "groceries",
+"ideas": [
+{"name": "Kassen", "body": "list, en stor fylld kasse bredvid antalet kvar", "move": "symbol", "holds": "kassen fylls med andelen köpta varor, antal kvar bredvid", "own": false, "ground": "#F4F1EA #2E6B4F #E6E1D6, dark #17201B #7FC4A0 #24302A", "rows": "ring och varunamn", "fit": 5, "calm": false},
+{"name": "Kvitto", "body": "list med summa kvar överst", "move": "digits", "holds": "stort tal visar antal kvar", "own": false, "ground": "#FFFFFF #1F1F1F #EDEDED, dark #151515 #F0F0F0 #262626", "rows": "ring och namn", "fit": 3, "calm": false},
+{"name": "En prick per vara", "body": "list, en rad prickar under antalet, en per vara", "move": "dots", "holds": "fylld prick är köpt vara, tom är kvar", "own": false, "ground": "#EEF3EC #3B7A57 #DCE6D8, dark #16201A #86C7A0 #243128", "rows": "ring och namn", "fit": 3, "calm": false},
+{"name": "Lugn lista", "body": "list, rubrik och rader", "move": "keys", "holds": "rubrik med antal, rader", "own": false, "ground": "#F6F6F4 #2F5D8A #E8E8E4, dark #18191B #9CC2EA #26282B", "rows": "ring och namn", "fit": 4, "calm": true}
+]}
