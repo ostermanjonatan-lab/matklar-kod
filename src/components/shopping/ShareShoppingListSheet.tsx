@@ -11,9 +11,11 @@ export const ShareShoppingListSheet: React.FC<{
   subtitle: string;
   groups: ShoppingImageGroup[];
   onCopyText: () => void;
+  /** To the Inköpslista widget on Android, by the phone's share menu */
+  onSendToWidget?: () => void;
   onClose: () => void;
   onDone: (message: string) => void;
-}> = ({ title, imageTitle, subtitle, groups, onCopyText, onClose, onDone }) => {
+}> = ({ title, imageTitle, subtitle, groups, onCopyText, onSendToWidget, onClose, onDone }) => {
   // The picture is made when the sheet opens, so it is ready when a button is tapped
   const [image, setImage] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
@@ -80,6 +82,18 @@ export const ShareShoppingListSheet: React.FC<{
           >
             Kopiera som text
           </button>
+          {onSendToWidget && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSendToWidget();
+              }}
+              className="w-full min-h-[48px] rounded-xl bg-stone-100 text-stone-800 text-sm font-semibold touch-manipulation"
+            >
+              Skicka till widget
+            </button>
+          )}
           <button type="button" onClick={onClose} className="w-full min-h-[40px] text-sm text-stone-600 touch-manipulation">
             Avbryt
           </button>

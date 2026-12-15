@@ -8,6 +8,15 @@ const MAX = 100, QUICK = ["Mjölk", "Ägg", "Bröd", "Smör", "Ost", "Kaffe", "B
 const bytes = s => unescape(encodeURIComponent(JSON.stringify(s))).length;
 const isFull = s => s.items.length >= MAX || bytes(s) > 60000;
 
+// The list that MatKlar sends with Skicka till widget: "MatKlar: 2 dl Mjölk; ✓Ägg; Bröd".
+// Its text copy works too: lines that start with • (to buy) or ✓ (bought), under headings that end in a colon.
+const fromApp = text => {
+  const t = String(text).trim();
+  if (/^matklar:/i.test(t)) return t.slice(8).split(";").map(p => p.trim()).filter(Boolean).map(p => ({ name: p.replace(/^✓\s*/, "").trim(), done: p.startsWith("✓") })).filter(i => i.name);
+  const lines = t.split(/\r?\n/).map(l => l.trim()).filter(l => /^[•✓]/.test(l));
+  return lines.length ? lines.map(l => ({ name: l.slice(1).trim(), done: l.startsWith("✓") })).filter(i => i.name) : null;
+};
+
 const edge = ctx => (ctx.width < 150 || ctx.height < 130 ? 16 : 20);
 const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
 const serifSize = (value, room, most = 34) => [34, 28].find(s => s <= most && [...String(value)].reduce((w, c) => w + (/[a-zåäö .,:]/.test(c) ? 0.62 : 0.7), 0) * s <= room * 0.92) ?? 20;
@@ -22,7 +31,16 @@ widget = {
   initialState: { items: [], next: 1 },
   actions: {
     add(ctx, a) {
-      const s = ctx.state, names = String(a.text ?? "").split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
+      const s = ctx.state, list = fromApp(a.text ?? "");
+      if (list) {   // MatKlar's list replaces the widget's
+        if (!list.length) throw new Error("Listan från MatKlar är tom");
+        let next = s.next;
+        const items = list.slice(0, MAX).map(i => ({ id: next++, name: i.name, done: i.done }));
+        if (bytes({ items, next }) > 60000) throw new Error("Listan är full");
+        s.items = items; s.next = next;
+        return;
+      }
+      const names = String(a.text ?? "").split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
       if (!names.length) throw new Error("Skriv en vara");
       const items = s.items.map(i => ({ ...i }));
       let next = s.next;
