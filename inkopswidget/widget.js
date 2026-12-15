@@ -1,13 +1,14 @@
 const M = Modifier, P = ColorProvider;
-const K = { ground: P("#24262B", "#24262B"), ink: P("#FFFFFF", "#FFFFFF"), soft: P("#C3C4C5", "#C3C4C5"), box: P("#383A3E", "#383A3E"), line: P("#77787C", "#77787C"),
-  accent: P("#FFC24D", "#FFC24D"), onAccent: P("#24262B", "#24262B"), track: P("#494B4F", "#494B4F") };
+// MatKlar's own colors: linen ground, stone text, deep green buttons, white cards with a thin line. Dark mode as the app's dark theme.
+const K = { ground: P("#FCFAF5", "#1B1916"), ink: P("#1C1917", "#DCD4C7"), soft: P("#6B645D", "#9F978B"), box: P("#FFFFFF", "#25221E"), line: P("#E3DED3", "#3A352E"),
+  accent: P("#284235", "#3F7458"), onAccent: P("#FFFFFF", "#FFFFFF"), track: P("#E6E1D6", "#2E2A25"), ring: P("#A8A29E", "#6C665D") };
 const MAX = 100;
 const bytes = s => unescape(encodeURIComponent(JSON.stringify(s))).length;
 const isFull = s => s.items.length >= MAX || bytes(s) > 60000;
 
 const edge = ctx => (ctx.width < 150 || ctx.height < 130 ? 16 : 20);
 const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
-const heroSize = (value, room, most = 34) => [48, 34, 28].find(s => s <= most && [...String(value)].reduce((w, c) => w + (/[a-zåäö .,:]/.test(c) ? 0.52 : c > '⹿' ? 1 : 0.6), 0) * s <= room * 0.92) ?? 20;
+const heroSize = (value, room, most = 34) => [48, 34, 28].find(s => s <= most && [...String(value)].reduce((w, c) => w + (/[a-zåäö .,:]/.test(c) ? 0.62 : c > '⹿' ? 1 : 0.7), 0) * s <= room * 0.92) ?? 20;   // Serif
 const disc = (icon, says, onClick, fill, ink, m = M, size = 40, enabled = true) => FilledIconButton(m.size(size), { onClick, enabled, colors: IconButtonDefaults.filledIconButtonColors({ containerColor: fill, contentColor: ink }) }, Icon(icon, M.size(20), { bold: true, contentDescription: says }));
 const tick = (done, ring, fill, mark, says) => Box((done ? M.size(22).background(fill, CircleShape) : M.size(22).border(2, ring, CircleShape)).semantics({ contentDescription: says }), { contentAlignment: Alignment.Center }, done ? Icon("check", M.size(14), { tint: mark, bold: true }) : null);
 const fits = (room, pitch, ctx) => Math.max(1, Math.floor(room / (pitch * Math.min(ctx.fontScale, 1.2)) + (ctx.fontScale > 1 ? 0.15 : 0)));
@@ -50,25 +51,26 @@ widget = {
     const says = n ? got + " av " + n + " köpta" : "Kassen är tom";
     const add = disc("add", full ? "Listan är full" : "Lägg till vara", action("add"), K.accent, K.onAccent, M, 40, !full);
     const root = child => Surface({ color: K.ground, contentColor: K.ink }, child);
-    const heroText = (room, most = 34) => { const hs = Math.min(heroSize(value, room, most), heroSize("12 kvar", room, most)); return [hs, say(value, hs, FontWeight.Bold, K.ink, M, { fontFeatureSettings: "tnum" })]; };
+    const card = (m, r = 16) => m.background(K.box, RoundedCornerShape(r)).border(1, K.line, RoundedCornerShape(r));
+    const heroText = (room, most = 34) => { const hs = Math.min(heroSize(value, room, most), heroSize("12 kvar", room, most)); return [hs, say(value, hs, FontWeight.Bold, K.ink, M, { fontFamily: FontFamily.Serif, fontFeatureSettings: "tnum" })]; };
 
     if (flat) return root(Row(M.fillMaxSize().padding({ horizontal: E, vertical: 8 }), { verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(12) },
       bag(56, 56, share, says), Column(M.weight(1), say("Inköpslista", 15, FontWeight.Normal, K.soft), heroText(W - 2 * E - 120, 28)[1]), add));
 
     const boxed = wide && W >= 300, headW = wide ? (boxed ? Math.round(W * 0.45) : 152) : W, inner = headW - 2 * E;
     const name = ["Inköpslista", "Inköp"].find(t => t.length * 0.55 * 15 <= (inner - 48) * 0.9) ?? "Inköp";
-    const [hs, hero] = heroText(inner), heroH = hs > 28 ? 42 : 36, gap = wide || small ? 4 : 8, bottom = wide || small ? 12 : E;
+    const [hs, hero] = heroText(inner), heroH = hs > 28 ? 44 : 38, gap = wide || small ? 4 : 8, bottom = wide || small ? 12 : E;
     const head = [Row(M.fillMaxWidth().height(40), { verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8) }, say(name, 15, FontWeight.Normal, K.soft, M.weight(1)), add),
       Box(M.fillMaxWidth().height(heroH), { contentAlignment: Alignment.CenterStart }, hero)];
     const headH = E + 40 + heroH + gap;
 
     const narrow = (wide ? W - headW - (boxed ? 46 : E) : W - 2 * E) < 120, rs = narrow ? 13 : 15;
     const row = (it, k) => Row(M.fillMaxWidth().fillParentMaxHeight(1 / k).toggleable(it.done, action("toggle", { id: it.id })), { horizontalArrangement: Arrangement.spacedBy(narrow ? 8 : 12), verticalAlignment: Alignment.CenterVertically },
-      tick(it.done, K.soft, K.accent, K.onAccent, it.done ? "Köpt" : "Att köpa"), say(it.name, rs, FontWeight.Medium, it.done ? K.soft : K.ink, M.weight(1), { maxLines: 2, textDecoration: it.done ? TextDecoration.LineThrough : TextDecoration.None }));
+      tick(it.done, K.ring, K.accent, K.onAccent, it.done ? "Köpt" : "Att köpa"), say(it.name, rs, FontWeight.Medium, it.done ? K.soft : K.ink, M.weight(1), { maxLines: 2, textDecoration: it.done ? TextDecoration.LineThrough : TextDecoration.None }));
     const clearRow = k => Row(M.fillMaxWidth().fillParentMaxHeight(1 / k), { verticalAlignment: Alignment.CenterVertically },
-      OutlinedButton(M.height(32), { onClick: action("clear"), shape: CircleShape, border: BorderStroke(1, K.line), colors: ButtonDefaults.outlinedButtonColors({ contentColor: K.ink }), contentPadding: PaddingValues({ horizontal: 10 }) }, say("Rensa", 13, FontWeight.Medium, K.ink)));
+      OutlinedButton(M.height(32), { onClick: action("clear"), shape: CircleShape, border: BorderStroke(1, K.ring), colors: ButtonDefaults.outlinedButtonColors({ contentColor: K.ink }), contentPadding: PaddingValues({ horizontal: 10 }) }, say("Rensa", 13, FontWeight.Medium, K.ink)));
     const list = (m, room) => { const k = fits(room, 44, ctx); return LazyColumn(m, items(all, { key: it => it.id }, it => row(it, k)), got ? item({ key: "rensa" }, clearRow(k)) : null); };
-    const emptyBox = m => Row(m.background(K.box, RoundedCornerShape(16)).padding(14), { verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(10) },
+    const emptyBox = m => Row(card(m).padding(14), { verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(10) },
       W - headW >= 200 ? Icon("checklist", M.size(20), { tint: K.soft }) : null, say("Tom lista", 13, FontWeight.Medium, K.soft, M.weight(1), { maxLines: 2 }));
 
     if (small && n && H - headH - bottom >= 44)   // small with items: the head, and the rows to tick
@@ -83,7 +85,7 @@ widget = {
       const S = Math.min(56, H - headH - bottom);
       const headCol = Column(M.fillMaxHeight().width(headW).padding({ horizontal: E, top: E, bottom }), head, Spacer(M.height(gap)), S >= 44 ? bag(S, S, share, says) : null);
       return root(Row(M.fillMaxSize(), headCol, n
-        ? list(boxed ? M.weight(1).fillMaxHeight().padding({ end: 16, vertical: 16 }).background(K.box, RoundedCornerShape(16)).padding({ horizontal: 14, vertical: 4 }) : M.weight(1).fillMaxHeight().padding({ end: E, vertical: 12 }), H - (boxed ? 40 : 24))
+        ? list(boxed ? card(M.weight(1).fillMaxHeight().padding({ end: 16, vertical: 16 })).padding({ horizontal: 14, vertical: 4 }) : M.weight(1).fillMaxHeight().padding({ end: E, vertical: 12 }), H - (boxed ? 40 : 24))
         : emptyBox(M.weight(1).fillMaxHeight().padding({ end: 16, vertical: 16 }))));
     }
     // tall and large with items: the bag beside the hero where it fits, else under it, then the rows
