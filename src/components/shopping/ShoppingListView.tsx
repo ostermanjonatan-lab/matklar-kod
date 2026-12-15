@@ -27,7 +27,6 @@ import {
 import { formatShoppingAmount, capitalizeFirst, formatUnit, formatIngredientName, stripPreparation } from '../../utils/formatters';
 import { parseSmartItemInput } from '../../utils/ingredientParser';
 import { copyTextToClipboard } from '../../utils/recipeShare';
-import { buildWidgetText } from '../../utils/widgetShare';
 import {
   type StoreLayout,
   DEFAULT_AISLE_ORDER,
@@ -419,32 +418,6 @@ export const ShoppingListView: React.FC = () => {
     }
   };
 
-  // The list, in the order on screen, to the Inköpslista widget on Android by the phone's share menu
-  const handleSendToWidget = async () => {
-    const items = groupedByAisle.flatMap((g) => g.items).map((item) => {
-      const amtStr = formatShoppingAmount(item.amount);
-      const unit = formatUnit(item.unit || '', item.amount).trim();
-      const amount = amtStr ? (unit ? `${amtStr} ${unit} ` : `${amtStr} `) : unit ? `${unit} ` : '';
-      return { name: amount + capitalizeFirst(formatIngredientName((item.name || '').trim(), item.amount, item.unit)).trim(), checked: !!item.checked };
-    });
-    const { text, sent, total } = buildWidgetText(items);
-    const message = (m: string) => {
-      setShareMessage(m);
-      setTimeout(() => setShareMessage(null), 3000);
-    };
-    if (navigator.share) {
-      try {
-        await navigator.share({ text });
-      } catch {
-        return;
-      }
-      if (sent < total) message(`Widgeten fick ${sent} av ${total} varor`);
-    } else {
-      await copyTextToClipboard(text);
-      message('Texten till widgeten är kopierad');
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[#FCFAF5] pb-32 md:pb-16 w-full max-w-full overflow-x-clip font-sans">
       {copyToast && <Toast message="Inköpslistan är kopierad" />}
@@ -456,7 +429,6 @@ export const ShoppingListView: React.FC = () => {
           subtitle={imageSubtitle}
           groups={imageGroups}
           onCopyText={handleCopyShoppingListText}
-          onSendToWidget={handleSendToWidget}
           onClose={() => setShowShareSheet(false)}
           onDone={(message) => {
             setShareMessage(message);

@@ -1,7 +1,0 @@
-{"level": 3, "use": "personal", "core": "varor att köpa, bocka av, lägga till vara, rensa avbockade, antal kvar", "asked": "Designen måste matcha med appen (MatKlar: grönt fält överst, vit sökruta och vita knappar med rundade hörn, linnevit botten, rubriker i fet serif, vita kort, gröna bockar)", "theme": null, "manner": "MatKlar-appens eget utseende", "build": "groceries",
-"ideas": [
-{"name": "Grönt fält", "body": "list, grönt fält överst med antal kvar i fet serif och vit plusknapp, raderna på linnevit botten", "move": "split", "holds": "fältet visar antal kvar, raderna varorna", "own": true, "ground": "#FCFAF5 #5D7065 #284235 #FFFFFF, dark #1B1916 #22342A #3F7458 #25221E", "rows": "ring och varunamn med tunn linje emellan, som appens lista", "fit": 5, "calm": false},
-{"name": "Vitt kort", "body": "list, rubrik i serif på linne, raderna i ett vitt kort", "move": "split", "holds": "rubriken visar antal kvar", "own": true, "ground": "#FCFAF5 #FFFFFF #284235, dark #1B1916 #25221E #3F7458", "rows": "ring och varunamn", "fit": 4, "calm": false},
-{"name": "Grön flik", "body": "list, flikrad som appens kategorier med Kvar och Köpt", "move": "split", "holds": "flikarna visar antal kvar och köpta", "own": true, "ground": "#5D7065 #FCFAF5 #284235, dark #22342A #1B1916 #3F7458", "rows": "ring och varunamn", "fit": 3, "calm": false},
-{"name": "Lugn linne", "body": "list, bara rubrik och rader", "move": "split", "holds": "rubrik med antal", "own": true, "ground": "#FCFAF5 #284235, dark #1B1916 #3F7458", "rows": "ring och varunamn", "fit": 3, "calm": true}
-]}
