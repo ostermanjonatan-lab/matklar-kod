@@ -27,6 +27,7 @@ import {
   List,
   GalleryVertical,
 } from 'lucide-react';
+import { HOLIDAY_SUBCATEGORIES } from '../../utils/holidays';
 
 
 type SortOption = 'default' | 'oldest' | 'time_asc' | 'time_desc' | 'difficulty_asc' | 'difficulty_desc' | 'name_asc' | 'name_desc' | 'cooked_desc' | 'cooked_asc';
@@ -146,6 +147,12 @@ export const RecipeList: React.FC = () => {
     (v) => Array.isArray(v) && v.every((d) => d === 1 || d === 2 || d === 3)
   );
   const [onlyFavorites, setOnlyFavorites] = useStoredState<boolean>('matklar_recipes_favorites', false);
+  // Holidays whose recipes are left out of the list. A setting of its own: not counted as a filter, and kept by Återställ.
+  const [hiddenHolidays, setHiddenHolidays] = useStoredState<string[]>(
+    'matklar_recipes_hidden_holidays',
+    [],
+    (v) => Array.isArray(v) && v.every((s) => typeof s === 'string')
+  );
   const [sortBy, setSortBy] = useStoredState<SortOption>('matklar_recipes_sort', 'default', (v) =>
     SORT_OPTIONS.some((o) => o.id === v)
   );
@@ -424,6 +431,12 @@ export const RecipeList: React.FC = () => {
         return false;
       }
 
+      // Holidays the user has chosen not to show, unless the recipe also has one that is shown
+      if (hiddenHolidays.length > 0) {
+        const holidays = recipeSubcats.filter((s) => HOLIDAY_SUBCATEGORIES.includes(s));
+        if (holidays.length > 0 && holidays.every((s) => hiddenHolidays.includes(s))) return false;
+      }
+
       return true;
     });
 
@@ -487,6 +500,7 @@ export const RecipeList: React.FC = () => {
     maxCookingTime,
     difficultyFilter,
     onlyFavorites,
+    hiddenHolidays,
     sortBy,
   ]);
 
@@ -500,6 +514,7 @@ export const RecipeList: React.FC = () => {
     maxCookingTime,
     difficultyFilter,
     onlyFavorites,
+    hiddenHolidays,
     sortBy,
   ]);
 
@@ -618,6 +633,8 @@ export const RecipeList: React.FC = () => {
           difficultyFilter={difficultyFilter}
           onChangeDifficultyFilter={setDifficultyFilter}
           onlyFavorites={onlyFavorites}
+          hiddenHolidays={hiddenHolidays}
+          onChangeHiddenHolidays={setHiddenHolidays}
           onResetFilters={clearFilters}
           activeFilterCount={activeFilterCount}
           matchingCount={sortedAndFilteredRecipes.length}

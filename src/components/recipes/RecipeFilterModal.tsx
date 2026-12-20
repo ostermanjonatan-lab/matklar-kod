@@ -27,6 +27,9 @@ export interface RecipeFilterModalProps {
   difficultyFilter: RecipeDifficulty[];
   onChangeDifficultyFilter: (selected: RecipeDifficulty[]) => void;
   onlyFavorites: boolean;
+  /** Holidays whose recipes are not shown. Not part of the filters: Återställ leaves it as it is */
+  hiddenHolidays: string[];
+  onChangeHiddenHolidays: (hidden: string[]) => void;
   onResetFilters: () => void;
   // Active count
   activeFilterCount: number;
@@ -47,6 +50,8 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
   difficultyFilter,
   onChangeDifficultyFilter,
   onlyFavorites,
+  hiddenHolidays,
+  onChangeHiddenHolidays,
   onResetFilters,
   activeFilterCount,
   matchingCount,
@@ -101,7 +106,6 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
       });
       // Also include standard dietary options
       DIETARY_SUBCATEGORIES.forEach((s) => set.add(s));
-      HOLIDAY_SUBCATEGORIES.forEach((s) => set.add(s));
       // Also include any custom subcategories the user created
       (customSubcategories || []).forEach((s) => set.add(s));
 
@@ -118,7 +122,8 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
       });
     }
 
-    const list = Array.from(set);
+    // Holidays have a section of their own further down
+    const list = Array.from(set).filter((s) => !HOLIDAY_SUBCATEGORIES.includes(s) || selectedSubcategories.includes(s));
 
     return list.sort((a, b) => {
       const isASelected = selectedSubcategories.includes(a);
@@ -163,6 +168,23 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
     }
     return subcategoryCounts.get(subcat) || 0;
   };
+
+  // How many recipes in the chosen category each holiday has
+  const holidayCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    recipes.forEach((r) => {
+      if (selectedCategory !== 'Alla' && r.category !== selectedCategory) return;
+      getRecipeSubcategories(r).forEach((s) => {
+        if (HOLIDAY_SUBCATEGORIES.includes(s)) counts.set(s, (counts.get(s) || 0) + 1);
+      });
+    });
+    return counts;
+  }, [recipes, selectedCategory]);
+
+  const toggleHoliday = (name: string) =>
+    onChangeHiddenHolidays(
+      hiddenHolidays.includes(name) ? hiddenHolidays.filter((h) => h !== name) : [...hiddenHolidays, name]
+    );
 
   if (!isOpen) return null;
 
@@ -320,6 +342,37 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
             <div className="space-y-2">
               <span className="block text-sm font-semibold text-stone-900">Svårighetsgrad</span>
               <DifficultyFilter selected={difficultyFilter} onChange={onChangeDifficultyFilter} className="flex-wrap" />
+            </div>
+          </div>
+
+          <div className="pt-5 space-y-2">
+            <span className="block text-sm font-semibold text-stone-900">Visa recept för högtider</span>
+            <div className="divide-y divide-stone-100 border-y border-stone-100">
+              {HOLIDAY_SUBCATEGORIES.map((name) => {
+                const isShown = !hiddenHolidays.includes(name);
+                const count = holidayCounts.get(name) || 0;
+                return (
+                  <label
+                    key={name}
+                    className="flex items-center justify-between py-2 cursor-pointer select-none touch-manipulation min-h-[44px] text-stone-800"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                      <div
+                        className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${
+                          isShown ? 'bg-[#284235] border-[#284235] text-white' : 'border-stone-300 bg-white'
+                        }`}
+                      >
+                        {isShown && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
+                      <input type="checkbox" className="sr-only" checked={isShown} onChange={() => toggleHoliday(name)} />
+                      <span className="text-sm truncate">{name}</span>
+                    </div>
+                    <span className={`text-xs tabular-nums shrink-0 ml-1 ${count > 0 ? 'text-stone-500' : 'text-stone-300'}`}>
+                      {count}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
 
           </div>
