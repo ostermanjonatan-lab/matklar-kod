@@ -27,7 +27,7 @@ import {
   List,
   GalleryVertical,
 } from 'lucide-react';
-import { HOLIDAY_SUBCATEGORIES } from '../../utils/holidays';
+import { HIDDEN_HOLIDAYS_KEY, isHiddenHoliday, isHiddenHolidaysValue } from '../../utils/holidays';
 
 
 type SortOption = 'default' | 'oldest' | 'time_asc' | 'time_desc' | 'difficulty_asc' | 'difficulty_desc' | 'name_asc' | 'name_desc' | 'cooked_desc' | 'cooked_asc';
@@ -149,9 +149,9 @@ export const RecipeList: React.FC = () => {
   const [onlyFavorites, setOnlyFavorites] = useStoredState<boolean>('matklar_recipes_favorites', false);
   // Holidays whose recipes are left out of the list. A setting of its own: not counted as a filter, and kept by Återställ.
   const [hiddenHolidays, setHiddenHolidays] = useStoredState<string[]>(
-    'matklar_recipes_hidden_holidays',
+    HIDDEN_HOLIDAYS_KEY,
     [],
-    (v) => Array.isArray(v) && v.every((s) => typeof s === 'string')
+    isHiddenHolidaysValue
   );
   const [sortBy, setSortBy] = useStoredState<SortOption>('matklar_recipes_sort', 'default', (v) =>
     SORT_OPTIONS.some((o) => o.id === v)
@@ -432,10 +432,7 @@ export const RecipeList: React.FC = () => {
       }
 
       // Holidays the user has chosen not to show, unless the recipe also has one that is shown
-      if (hiddenHolidays.length > 0) {
-        const holidays = recipeSubcats.filter((s) => HOLIDAY_SUBCATEGORIES.includes(s));
-        if (holidays.length > 0 && holidays.every((s) => hiddenHolidays.includes(s))) return false;
-      }
+      if (isHiddenHoliday(recipe, hiddenHolidays)) return false;
 
       return true;
     });

@@ -33,10 +33,9 @@ import {
   getWeekDates,
   getWeekStart,
   monthStartOf,
-  parseISODate,
   WEEKDAY_NAMES,
 } from '../../utils/mealPlanDates';
-import { isOutOfSeason } from '../../utils/holidays';
+import { isHiddenHoliday, readHiddenHolidays } from '../../utils/holidays';
 import { createWeekPlanImage, weekPlanImageFileName } from '../../utils/weekPlanImage';
 import { saveImageFile } from '../../utils/shareImage';
 import { MealPickerSheet } from './MealPickerSheet';
@@ -431,7 +430,11 @@ export const MealPlanView: React.FC = () => {
       showWeekToast('Alla dagar har redan en middag');
       return;
     }
-    const mains = recipes.filter((r) => (r.category || '').toLowerCase() === 'middag');
+    // Holidays unticked in the filter are left out
+    const hiddenHolidays = readHiddenHolidays();
+    const mains = recipes.filter(
+      (r) => (r.category || '').toLowerCase() === 'middag' && !isHiddenHoliday(r, hiddenHolidays)
+    );
     if (mains.length === 0) {
       showWeekToast('Det finns inga varmrätter att slumpa bland');
       return;
@@ -446,25 +449,14 @@ export const MealPlanView: React.FC = () => {
     };
     const planned = new Set(mealPlan.flatMap((d) => [d.dinnerRecipeId, d.lunchRecipeId]).filter(Boolean));
     // Recipes not in the week come first. With few recipes, the rest are used again.
-    // Holiday recipes only on days in their season, e.g. Jul from 1 December to 6 January.
     let pool = shuffle(mains.filter((r) => !planned.has(r.id)));
-    const filled: MealPlanDay['dayName'][] = [];
     for (const day of emptyDays) {
-      const date = parseISODate(weekDates[WEEKDAY_NAMES.indexOf(day)]);
-      const fits = (r: Recipe) => !isOutOfSeason(r, date);
-      if (!pool.some(fits)) pool = shuffle(mains);
-      const index = pool.findIndex(fits);
-      if (index < 0) continue;
-      setMealPlanForDay(day, 'dinner', pool.splice(index, 1)[0].id);
-      filled.push(day);
-    }
-    if (filled.length === 0) {
-      showWeekToast('Det finns inga varmrätter att slumpa bland');
-      return;
+      if (pool.length === 0) pool = shuffle(mains);
+      setMealPlanForDay(day, 'dinner', pool.shift()!.id);
     }
     showWeekToast(
-      filled.length === 1 ? '1 middag slumpad' : `${filled.length} middagar slumpade`,
-      filled
+      emptyDays.length === 1 ? '1 middag slumpad' : `${emptyDays.length} middagar slumpade`,
+      emptyDays
     );
   };
 
@@ -900,7 +892,6 @@ export const MealPlanView: React.FC = () => {
           recipes={recipes}
           startCategory="Middag"
           hideCategorySwitch
-          date={parseISODate(weekDates[WEEKDAY_NAMES.indexOf(randomFor.dayName)])}
           title={`Slumpa ${randomFor.mealType === 'dinner' ? 'middag' : 'lunch'}, ${randomFor.dayName.toLowerCase()}`}
           confirmLabel={`Välj till ${randomFor.dayName.toLowerCase()}`}
           avoidIds={mealPlan.flatMap((d) => [d.dinnerRecipeId, d.lunchRecipeId]).filter((id): id is string => Boolean(id))}

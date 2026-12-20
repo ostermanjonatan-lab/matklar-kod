@@ -12,9 +12,9 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.0.249',
+    version: '1.0.250',
     date: '2026-12-20',
-    text: 'Recept kan märkas med en högtid, som Påsk, Midsommar, Kräftskiva, Jul eller Nyår, under Underkategorier. Slumpa tar bara med dem när högtiden närmar sig, i veckoplanen räknat på dagen du planerar för. I Filtrera kan du under Visa recept för högtider välja vilka högtiders recept som visas i receptlistan. Valet sparas och påverkas inte av Återställ.',
+    text: 'Recept kan märkas med en högtid, som Påsk, Midsommar, Kräftskiva, Jul eller Nyår, under Underkategorier. I Filtrera väljer du under Visa recept för högtider vilka högtiders recept som visas, både i receptlistan och när du slumpar. Valet sparas och påverkas inte av Återställ.',
   },
   {
     version: '1.0.247',
