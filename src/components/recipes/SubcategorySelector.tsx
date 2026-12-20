@@ -4,6 +4,7 @@ import { Plus, X, Trash2, ChevronDown } from 'lucide-react';
 import type { RecipeCategory } from '../../types/recipe';
 import { getRecipeSubcategories, NON_FOOD_SUBCATEGORIES } from '../../types/recipe';
 import { DEFAULT_SUBCATEGORIES, DIETARY_SUBCATEGORIES } from '../../data/categories';
+import { HOLIDAY_SUBCATEGORIES } from '../../utils/holidays';
 
 export interface SubcategorySelectorProps {
   category: RecipeCategory;
@@ -70,7 +71,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
         const isStandardCategory = Object.values(DEFAULT_SUBCATEGORIES).some((list) =>
           list.some((item) => item.toLowerCase() === s.toLowerCase())
         );
-        const isDietary = DIETARY_SUBCATEGORIES.some(
+        const isDietary = [...DIETARY_SUBCATEGORIES, ...HOLIDAY_SUBCATEGORIES].some(
           (item) => item.toLowerCase() === s.toLowerCase()
         );
         if (!isStandardCategory && !isDietary) {
@@ -84,7 +85,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
       const isStandardCategory = categoryDefaults.some(
         (item) => item.toLowerCase() === s.toLowerCase()
       );
-      const isDietary = DIETARY_SUBCATEGORIES.some(
+      const isDietary = [...DIETARY_SUBCATEGORIES, ...HOLIDAY_SUBCATEGORIES].some(
         (item) => item.toLowerCase() === s.toLowerCase()
       );
       if (!isStandardCategory && !isDietary) {
@@ -158,6 +159,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
   const groupHeading = 'text-xs text-stone-500';
   const notSelected = (list: string[]) => list.filter((s) => !selectedValues.includes(s));
   const dietary = notSelected(DIETARY_SUBCATEGORIES);
+  const holidays = notSelected(HOLIDAY_SUBCATEGORIES);
   const suggested = notSelected(categoryDefaults);
   const custom = notSelected(allCustomSubcategories);
 
@@ -277,6 +279,20 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
               <div className={groupHeading}>Specialkost</div>
               <div className="flex flex-wrap gap-1.5">
                 {dietary.map((subcat) => (
+                  <button key={subcat} type="button" onClick={() => toggleSubcategory(subcat)} className={chip}>
+                    <Plus className="w-3 h-3 text-stone-400" />
+                    {subcat}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {holidays.length > 0 && (
+            <div className="space-y-1.5">
+              <div className={groupHeading}>Högtid</div>
+              <div className="flex flex-wrap gap-1.5">
+                {holidays.map((subcat) => (
                   <button key={subcat} type="button" onClick={() => toggleSubcategory(subcat)} className={chip}>
                     <Plus className="w-3 h-3 text-stone-400" />
                     {subcat}

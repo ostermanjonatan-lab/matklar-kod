@@ -4,6 +4,7 @@ import { DifficultyFilter } from './DifficultyPicker';
 import { MaxTimeInput } from './MaxTimeInput';
 import { getRecipeSubcategories } from '../../types/recipe';
 import { DEFAULT_SUBCATEGORIES, DIETARY_SUBCATEGORIES, getAllStandardSubcategories } from '../../data/categories';
+import { HOLIDAY_SUBCATEGORIES } from '../../utils/holidays';
 import { useRecipes } from '../../context/RecipeContext';
 import {
   X,
@@ -100,6 +101,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
       });
       // Also include standard dietary options
       DIETARY_SUBCATEGORIES.forEach((s) => set.add(s));
+      HOLIDAY_SUBCATEGORIES.forEach((s) => set.add(s));
       // Also include any custom subcategories the user created
       (customSubcategories || []).forEach((s) => set.add(s));
 

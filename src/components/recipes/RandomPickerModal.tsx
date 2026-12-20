@@ -24,6 +24,7 @@ import {
 import { formatCookingTime, formatRecipeTitle, recipeMinutes } from '../../utils/formatters';
 import { coverFocusStyle } from '../../utils/coverFocus';
 import { FadeImage } from '../layout/FadeImage';
+import { isOutOfSeason } from '../../utils/holidays';
 
 interface RandomPickerModalProps {
   recipes: Recipe[];
@@ -41,6 +42,8 @@ interface RandomPickerModalProps {
   avoidIds?: string[];
   /** Hide "Byt kategori", for when only one category makes sense */
   hideCategorySwitch?: boolean;
+  /** The day the recipe is for. Holiday recipes outside their season are skipped */
+  date?: Date;
 }
 
 interface CategoryOption {
@@ -104,6 +107,7 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
   title,
   avoidIds = [],
   hideCategorySwitch = false,
+  date,
 }) => {
   const [step, setStep] = useState<'question' | 'result'>(startCategory ? 'result' : 'question');
   const [selectedCategory, setSelectedCategory] = useState<string>(
@@ -144,7 +148,9 @@ export const RandomPickerModal: React.FC<RandomPickerModalProps> = ({
     timeLimit: number | null = maxCookingTime,
     difficulties: RecipeDifficulty[] = difficultyFilter
   ) => {
+    const day = date ?? new Date();
     return recipes.filter((r) => {
+      if (isOutOfSeason(r, day)) return false;
       const matchCat = category === 'Alla' || (r.category || '').toLowerCase() === category.toLowerCase();
       if (!matchCat) return false;
       return matchesCookingTime(r, timeLimit) && matchesDifficulty(r.difficulty, difficulties);
