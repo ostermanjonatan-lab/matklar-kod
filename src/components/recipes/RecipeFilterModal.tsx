@@ -9,7 +9,8 @@ import { useRecipes } from '../../context/RecipeContext';
 import {
   X,
   Check,
-  Search
+  Search,
+  ChevronDown
 } from 'lucide-react';
 
 export interface RecipeFilterModalProps {
@@ -58,6 +59,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
 }) => {
   const { customSubcategories } = useRecipes();
   const [subcatSearch, setSubcatSearch] = useState<string>('');
+  const [holidaysOpen, setHolidaysOpen] = useState<boolean>(false);
 
   // Matching recipes based on category, favorites, and currently selected subcategories
   const matchingPool = useMemo(() => {
@@ -185,6 +187,8 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
     onChangeHiddenHolidays(
       hiddenHolidays.includes(name) ? hiddenHolidays.filter((h) => h !== name) : [...hiddenHolidays, name]
     );
+
+  const hiddenCount = HOLIDAY_SUBCATEGORIES.filter((h) => hiddenHolidays.includes(h)).length;
 
   if (!isOpen) return null;
 
@@ -345,8 +349,26 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-5 space-y-2">
-            <span className="block text-sm font-semibold text-stone-900">Visa recept för högtider</span>
+          <div className="pt-3 space-y-2">
+            <button
+              type="button"
+              onClick={() => setHolidaysOpen((open) => !open)}
+              aria-expanded={holidaysOpen}
+              className="w-full flex items-center justify-between gap-2 min-h-[44px] text-left touch-manipulation"
+            >
+              <span className="text-sm font-semibold text-stone-900">
+                Visa recept för högtider
+                {hiddenCount > 0 && (
+                  <span className="font-normal text-stone-500">
+                    {' '}· {hiddenCount} {hiddenCount === 1 ? 'dold' : 'dolda'}
+                  </span>
+                )}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-stone-500 shrink-0 transition-transform ${holidaysOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {holidaysOpen && (
             <div className="divide-y divide-stone-100 border-y border-stone-100">
               {HOLIDAY_SUBCATEGORIES.map((name) => {
                 const isShown = !hiddenHolidays.includes(name);
@@ -374,6 +396,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
                 );
               })}
             </div>
+            )}
 
           </div>
         </div>
