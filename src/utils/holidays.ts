@@ -37,21 +37,13 @@ export function midsummerEve(year: number): Date {
   return addDays(first, (5 - first.getDay() + 7) % 7);
 }
 
-/** Fettisdagen: 47 days before Easter Sunday */
-export function shroveTuesday(year: number): Date {
-  return addDays(easterSunday(year), -47);
-}
-
 /** In calendar order. A season covers the days a dish is planned for, usually the week before. */
 export const HOLIDAYS: Holiday[] = [
-  // Semlor from after the Christmas holidays to fettisdagen
-  { name: 'Fettisdag', season: (y) => [day(y, 1, 7), shroveTuesday(y)] },
   // From palmsöndagen to annandag påsk
   { name: 'Påsk', season: (y) => [addDays(easterSunday(y), -7), addDays(easterSunday(y), 1)] },
   // The week before midsommarafton to midsommardagen
   { name: 'Midsommar', season: (y) => [addDays(midsummerEve(y), -6), addDays(midsummerEve(y), 1)] },
   { name: 'Kräftskiva', season: (y) => [day(y, 8, 1), day(y, 9, 15)] },
-  { name: 'Halloween', season: (y) => [day(y, 10, 24), day(y, 11, 1)] },
   // From 1 December to trettondedag jul
   { name: 'Jul', season: (y) => [day(y, 12, 1), day(y + 1, 1, 6)] },
   { name: 'Nyår', season: (y) => [day(y, 12, 27), day(y + 1, 1, 1)] },
