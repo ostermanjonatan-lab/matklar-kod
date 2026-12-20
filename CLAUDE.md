@@ -25,7 +25,7 @@ Svensk app för recept, veckoplan och inköpslista. React, TypeScript och Vite, 
 
 - Kategorier och basvaror: `detectAisle` och `isCommonPantryStaple` i `src/utils/parser/aisles.ts`. Tolkningen av ingredienser och recepttext ligger i `src/utils/parser/`, och `src/utils/ingredientParser.ts` exporterar allt därifrån.
 - Hämtning från webblänk: `src/services/webRecipeScraper.ts`, med delarna i `src/services/scraper/`.
-- Högtider (underkategorin Jul) och deras säsong: `src/utils/holidays.ts`. Slumpa hoppar över recept vars högtid inte är aktuell, i veckoplanen räknat på den planerade dagen. Sök och filter visar dem hela året.
+- Högtider (underkategorier som Jul, Påsk och Midsommar) och deras säsong: `src/utils/holidays.ts`. Slumpa hoppar över recept vars högtid inte är aktuell, i veckoplanen räknat på den planerade dagen. Sök och filter visar dem hela året. Kontrollera datumen med `npx tsx scripts/check-holidays.ts` när en högtid läggs till eller ändras.
 - Inköpslistans sammanslagning och valda kategorier: `src/utils/shoppingAggregator.ts`.
 - Synk mot Supabase: `src/services/realtimeSync.ts`, med delarna per tabell i `src/services/sync/`. Tabellerna finns i `supabase_schema.sql`.
 - Appens data och funktioner: `src/context/RecipeContext.tsx`. Det som läses in vid start finns i `initialState.ts` och sparandet på telefonen i `useLocalPersistence.ts`, i samma mapp.
