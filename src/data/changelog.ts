@@ -12,6 +12,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.248',
+    date: '2026-12-20',
+    text: 'Recept kan märkas med en högtid, som Påsk, Midsommar, Kräftskiva, Jul eller Nyår, under Underkategorier. Slumpa tar bara med dem när högtiden närmar sig, i veckoplanen räknat på dagen du planerar för. Sök och filter visar dem hela året.',
+  },
+  {
     version: '1.0.247',
     date: '2026-12-15',
     text: 'När du skriver en egen måltid i planeraren är förslagen på underkategorier dolda tills du trycker på Visa förslag.',
