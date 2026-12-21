@@ -133,6 +133,9 @@ export interface RecipeContextType {
   customHolidays: string[];
   /** The app's holidays and the household's own */
   holidays: string[];
+  /** Holidays unticked under Visa recept för högtider: their recipes are not shown or picked at random */
+  hiddenHolidays: string[];
+  setHiddenHolidays: (hidden: string[]) => void;
   addCustomHoliday: (name: string) => void;
   removeCustomHoliday: (name: string) => void;
   pantryItems: PantryItem[];

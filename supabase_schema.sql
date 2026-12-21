@@ -131,6 +131,13 @@ CREATE TABLE IF NOT EXISTS public.aisle_overrides (
   PRIMARY KEY (household_id, ingredient_key)
 );
 
+-- 6c. Skapa tabell för hushållets egna högtider (vilka som är urbockade i filtret sparas bara på telefonen)
+CREATE TABLE IF NOT EXISTS public.household_holidays (
+  household_id TEXT PRIMARY KEY REFERENCES public.households(id) ON DELETE CASCADE,
+  custom JSONB DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
 -- 7. Skapa tabell för Anslutningsförfrågningar (Join Requests)
 CREATE TABLE IF NOT EXISTS public.household_join_requests (
   id TEXT PRIMARY KEY,
@@ -150,6 +157,7 @@ ALTER TABLE public.meal_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.shopping_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pantry_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.aisle_overrides ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.household_holidays ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.shopping_lists ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.household_join_requests ENABLE ROW LEVEL SECURITY;
 
@@ -161,6 +169,7 @@ CREATE POLICY "Allow access to meal plans" ON public.meal_plans FOR ALL USING (t
 CREATE POLICY "Allow access to shopping items" ON public.shopping_items FOR ALL USING (true);
 CREATE POLICY "Allow access to pantry items" ON public.pantry_items FOR ALL USING (true);
 CREATE POLICY "Allow access to aisle overrides" ON public.aisle_overrides FOR ALL USING (true);
+CREATE POLICY "Allow access to household holidays" ON public.household_holidays FOR ALL USING (true);
 CREATE POLICY "Allow access to shopping lists" ON public.shopping_lists FOR ALL USING (true);
 CREATE POLICY "Allow access to join requests" ON public.household_join_requests FOR ALL USING (true);
 
@@ -170,6 +179,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.meal_plans;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.shopping_items;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.pantry_items;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.aisle_overrides;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.household_holidays;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.shopping_lists;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.households;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.profiles;

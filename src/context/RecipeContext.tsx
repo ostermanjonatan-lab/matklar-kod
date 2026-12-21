@@ -189,9 +189,9 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   useHistorySync(setActiveTabState, setRecipes, setSelectedRecipe);
 
   const { customSubcategories, setCustomSubcategories, addCustomSubcategory, removeCustomSubcategory } = useCustomSubcategories();
-  const { customHolidays, setCustomHolidays, holidays, addCustomHoliday, removeCustomHoliday } = useCustomHolidays();
-
   const [isLiveSupabase, setIsLiveSupabase] = useState<boolean>(() => getSupabaseConfig().isConfigured);
+  const { customHolidays, hiddenHolidays, holidays, addCustomHoliday, removeCustomHoliday, setHiddenHolidays, clearHolidays } =
+    useCustomHolidays(household?.id ?? null, isLiveSupabase);
   const realtimeStatus: 'connected' | 'connecting' | 'local_sync' = isLiveSupabase ? 'connected' : 'local_sync';
 
   useEffect(() => {
@@ -1868,7 +1868,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const cleanPlan = normalizeMealPlan(INITIAL_MEAL_PLAN, cleanRecs);
     setMealPlan(cleanPlan);
     setCustomSubcategories([]);
-    setCustomHolidays([]);
+    clearHolidays();
     setPantryItems([]);
     localStorage.setItem(STARTER_SEEDED_KEY, 'true');
     localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(cleanRecs));
@@ -1881,7 +1881,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     broadcastLocalChange({ type: 'RECIPES_SYNC', payload: cleanRecs });
     broadcastLocalChange({ type: 'MEALPLAN_UPDATE', payload: cleanPlan });
     broadcastLocalChange({ type: 'PANTRY_UPDATE', payload: [] });
-  }, [resetShoppingLists]);
+  }, [resetShoppingLists, clearHolidays]);
 
   return (
     <RecipeContext.Provider
@@ -1916,6 +1916,8 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         addCustomSubcategory,
         removeCustomSubcategory,
         customHolidays,
+        hiddenHolidays,
+        setHiddenHolidays,
         holidays,
         addCustomHoliday,
         removeCustomHoliday,
