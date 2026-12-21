@@ -12,6 +12,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.251',
+    date: '2026-12-21',
+    text: 'Resten av filtret försvinner inte längre när du bockar ur en högtid under Visa recept för högtider.',
+  },
+  {
     version: '1.0.250',
     date: '2026-12-20',
     text: 'Recept kan märkas med en högtid, som Påsk, Midsommar, Kräftskiva, Jul eller Nyår, under Underkategorier. I Filtrera väljer du under Visa recept för högtider vilka högtiders recept som visas, både i receptlistan och när du slumpar. Valet sparas och påverkas inte av Återställ.',
