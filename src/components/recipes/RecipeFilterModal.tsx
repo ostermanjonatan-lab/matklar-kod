@@ -374,9 +374,13 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
                 const isShown = !hiddenHolidays.includes(name);
                 const count = holidayCounts.get(name) || 0;
                 return (
-                  <label
+                  <button
                     key={name}
-                    className="flex items-center justify-between py-2 cursor-pointer select-none touch-manipulation min-h-[44px] text-stone-800"
+                    type="button"
+                    role="checkbox"
+                    aria-checked={isShown}
+                    onClick={() => toggleHoliday(name)}
+                    className="w-full flex items-center justify-between py-2 text-left select-none touch-manipulation min-h-[44px] text-stone-800"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-1">
                       <div
@@ -386,13 +390,12 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
                       >
                         {isShown && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                       </div>
-                      <input type="checkbox" className="sr-only" checked={isShown} onChange={() => toggleHoliday(name)} />
                       <span className="text-sm truncate">{name}</span>
                     </div>
                     <span className={`text-xs tabular-nums shrink-0 ml-1 ${count > 0 ? 'text-stone-500' : 'text-stone-300'}`}>
                       {count}
                     </span>
-                  </label>
+                  </button>
                 );
               })}
             </div>
