@@ -12,9 +12,9 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.0.251',
+    version: '1.0.252',
     date: '2026-12-21',
-    text: 'Resten av filtret försvinner inte längre när du bockar ur en högtid under Visa recept för högtider.',
+    text: 'Du kan lägga till egna högtider, som Valborg, med Ny högtid under Högtid när du redigerar ett recept. De kommer med i filtret under Visa recept för högtider, som de andra. Resten av filtret försvinner inte längre när du bockar ur en högtid.',
   },
   {
     version: '1.0.250',
