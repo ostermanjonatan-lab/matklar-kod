@@ -92,6 +92,7 @@ export const RecipeList: React.FC = () => {
     cookedCounts,
     recipeBrowseRequest,
     clearRecipeBrowseRequest,
+    holidays,
   } = useRecipes();
 
 
@@ -432,7 +433,7 @@ export const RecipeList: React.FC = () => {
       }
 
       // Holidays the user has chosen not to show, unless the recipe also has one that is shown
-      if (isHiddenHoliday(recipe, hiddenHolidays)) return false;
+      if (isHiddenHoliday(recipe, hiddenHolidays, holidays)) return false;
 
       return true;
     });
@@ -498,6 +499,7 @@ export const RecipeList: React.FC = () => {
     difficultyFilter,
     onlyFavorites,
     hiddenHolidays,
+    holidays,
     sortBy,
   ]);
 

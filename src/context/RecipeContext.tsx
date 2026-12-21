@@ -31,6 +31,7 @@ import {
 } from './initialState';
 import { useHistorySync } from './useHistorySync';
 import { useCustomSubcategories } from './useCustomSubcategories';
+import { useCustomHolidays } from './useCustomHolidays';
 import { useLocalPersistence } from './useLocalPersistence';
 import {
   RECIPES_STORAGE_KEY,
@@ -188,6 +189,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
   useHistorySync(setActiveTabState, setRecipes, setSelectedRecipe);
 
   const { customSubcategories, setCustomSubcategories, addCustomSubcategory, removeCustomSubcategory } = useCustomSubcategories();
+  const { customHolidays, setCustomHolidays, holidays, addCustomHoliday, removeCustomHoliday } = useCustomHolidays();
 
   const [isLiveSupabase, setIsLiveSupabase] = useState<boolean>(() => getSupabaseConfig().isConfigured);
   const realtimeStatus: 'connected' | 'connecting' | 'local_sync' = isLiveSupabase ? 'connected' : 'local_sync';
@@ -1866,6 +1868,7 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     const cleanPlan = normalizeMealPlan(INITIAL_MEAL_PLAN, cleanRecs);
     setMealPlan(cleanPlan);
     setCustomSubcategories([]);
+    setCustomHolidays([]);
     setPantryItems([]);
     localStorage.setItem(STARTER_SEEDED_KEY, 'true');
     localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(cleanRecs));
@@ -1912,6 +1915,10 @@ export const RecipeProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         customSubcategories,
         addCustomSubcategory,
         removeCustomSubcategory,
+        customHolidays,
+        holidays,
+        addCustomHoliday,
+        removeCustomHoliday,
         pantryItems,
         addPantryItem,
         updatePantryItem,

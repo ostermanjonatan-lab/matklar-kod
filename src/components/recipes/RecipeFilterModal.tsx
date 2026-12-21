@@ -4,7 +4,7 @@ import { DifficultyFilter } from './DifficultyPicker';
 import { MaxTimeInput } from './MaxTimeInput';
 import { getRecipeSubcategories } from '../../types/recipe';
 import { DEFAULT_SUBCATEGORIES, DIETARY_SUBCATEGORIES, getAllStandardSubcategories } from '../../data/categories';
-import { HOLIDAY_SUBCATEGORIES } from '../../utils/holidays';
+import { isHoliday } from '../../utils/holidays';
 import { useRecipes } from '../../context/RecipeContext';
 import {
   X,
@@ -57,7 +57,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
   activeFilterCount,
   matchingCount,
 }) => {
-  const { customSubcategories } = useRecipes();
+  const { customSubcategories, holidays } = useRecipes();
   const [subcatSearch, setSubcatSearch] = useState<string>('');
   const [holidaysOpen, setHolidaysOpen] = useState<boolean>(false);
 
@@ -125,7 +125,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
     }
 
     // Holidays have a section of their own further down
-    const list = Array.from(set).filter((s) => !HOLIDAY_SUBCATEGORIES.includes(s) || selectedSubcategories.includes(s));
+    const list = Array.from(set).filter((s) => !isHoliday(s, holidays) || selectedSubcategories.includes(s));
 
     return list.sort((a, b) => {
       const isASelected = selectedSubcategories.includes(a);
@@ -154,7 +154,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
       // 4. Alphabetical tie-breaker (A-Ö)
       return a.localeCompare(b, 'sv', { sensitivity: 'base' });
     });
-  }, [recipes, selectedCategory, selectedSubcategories, matchingPool, customSubcategories, subcategoryCounts]);
+  }, [recipes, selectedCategory, selectedSubcategories, matchingPool, customSubcategories, subcategoryCounts, holidays]);
 
   // Filter subcategories by inner search input
   const filteredSubcategories = useMemo(() => {
@@ -177,18 +177,19 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
     recipes.forEach((r) => {
       if (selectedCategory !== 'Alla' && r.category !== selectedCategory) return;
       getRecipeSubcategories(r).forEach((s) => {
-        if (HOLIDAY_SUBCATEGORIES.includes(s)) counts.set(s, (counts.get(s) || 0) + 1);
+        const name = holidays.find((h) => h.toLowerCase() === s.toLowerCase());
+        if (name) counts.set(name, (counts.get(name) || 0) + 1);
       });
     });
     return counts;
-  }, [recipes, selectedCategory]);
+  }, [recipes, selectedCategory, holidays]);
 
   const toggleHoliday = (name: string) =>
     onChangeHiddenHolidays(
       hiddenHolidays.includes(name) ? hiddenHolidays.filter((h) => h !== name) : [...hiddenHolidays, name]
     );
 
-  const hiddenCount = HOLIDAY_SUBCATEGORIES.filter((h) => hiddenHolidays.includes(h)).length;
+  const hiddenCount = holidays.filter((h) => hiddenHolidays.includes(h)).length;
 
   if (!isOpen) return null;
 
@@ -370,7 +371,7 @@ export const RecipeFilterModal: React.FC<RecipeFilterModalProps> = ({
             </button>
             {holidaysOpen && (
             <div className="divide-y divide-stone-100 border-y border-stone-100">
-              {HOLIDAY_SUBCATEGORIES.map((name) => {
+              {holidays.map((name) => {
                 const isShown = !hiddenHolidays.includes(name);
                 const count = holidayCounts.get(name) || 0;
                 return (

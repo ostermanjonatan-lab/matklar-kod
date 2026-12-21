@@ -10,4 +10,5 @@ export const HOUSEHOLDS_STORAGE_KEY = 'receptapp_households_v4';
 export const ACTIVE_HOUSEHOLD_ID_KEY = 'receptapp_active_hh_v4';
 export const USER_STORAGE_KEY = 'receptapp_user_v3';
 export const CUSTOM_SUBCATEGORIES_STORAGE_KEY = 'receptapp_custom_subcategories_v1';
+export const CUSTOM_HOLIDAYS_STORAGE_KEY = 'receptapp_custom_holidays_v1';
 export const PENDING_JOIN_STORAGE_KEY = 'receptapp_pending_join_v1';

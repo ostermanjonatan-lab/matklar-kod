@@ -129,6 +129,12 @@ export interface RecipeContextType {
   customSubcategories: string[];
   addCustomSubcategory: (subcat: string) => void;
   removeCustomSubcategory: (subcat: string) => void;
+  /** The household's own holidays, saved on this phone */
+  customHolidays: string[];
+  /** The app's holidays and the household's own */
+  holidays: string[];
+  addCustomHoliday: (name: string) => void;
+  removeCustomHoliday: (name: string) => void;
   pantryItems: PantryItem[];
   addPantryItem: (item: {
     name: string;

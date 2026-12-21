@@ -4,7 +4,7 @@ import { Plus, X, Trash2, ChevronDown } from 'lucide-react';
 import type { RecipeCategory } from '../../types/recipe';
 import { getRecipeSubcategories, NON_FOOD_SUBCATEGORIES } from '../../types/recipe';
 import { DEFAULT_SUBCATEGORIES, DIETARY_SUBCATEGORIES } from '../../data/categories';
-import { HOLIDAY_SUBCATEGORIES } from '../../utils/holidays';
+import { HOLIDAY_SUBCATEGORIES, isHoliday } from '../../utils/holidays';
 
 export interface SubcategorySelectorProps {
   category: RecipeCategory;
@@ -22,8 +22,11 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
   onChange,
   foldSuggestions = false,
 }) => {
-  const { recipes, customSubcategories, addCustomSubcategory, removeCustomSubcategory } = useRecipes();
+  const { recipes, customSubcategories, addCustomSubcategory, removeCustomSubcategory, holidays, addCustomHoliday, removeCustomHoliday } = useRecipes();
   const [isAddingNew, setIsAddingNew] = useState<boolean>(false);
+  // The field below Högtid, for a holiday of one's own
+  const [isAddingHoliday, setIsAddingHoliday] = useState<boolean>(false);
+  const [holidayInput, setHolidayInput] = useState<string>('');
   const [customInput, setCustomInput] = useState<string>('');
   // Suggestions are folded away once something is chosen, so the form stays short
   const [showSuggestions, setShowSuggestions] = useState<boolean>(() => {
@@ -60,7 +63,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
     // Add stored custom subcategories
     (customSubcategories || []).forEach((s) => {
       const trimmed = s.trim();
-      if (trimmed && !NON_FOOD_SUBCATEGORIES.has(trimmed)) {
+      if (trimmed && !NON_FOOD_SUBCATEGORIES.has(trimmed) && !isHoliday(trimmed, holidays)) {
         set.add(trimmed);
       }
     });
@@ -71,7 +74,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
         const isStandardCategory = Object.values(DEFAULT_SUBCATEGORIES).some((list) =>
           list.some((item) => item.toLowerCase() === s.toLowerCase())
         );
-        const isDietary = [...DIETARY_SUBCATEGORIES, ...HOLIDAY_SUBCATEGORIES].some(
+        const isDietary = [...DIETARY_SUBCATEGORIES, ...holidays].some(
           (item) => item.toLowerCase() === s.toLowerCase()
         );
         if (!isStandardCategory && !isDietary) {
@@ -85,7 +88,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
       const isStandardCategory = categoryDefaults.some(
         (item) => item.toLowerCase() === s.toLowerCase()
       );
-      const isDietary = [...DIETARY_SUBCATEGORIES, ...HOLIDAY_SUBCATEGORIES].some(
+      const isDietary = [...DIETARY_SUBCATEGORIES, ...holidays].some(
         (item) => item.toLowerCase() === s.toLowerCase()
       );
       if (!isStandardCategory && !isDietary) {
@@ -96,7 +99,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
     return Array.from(set).sort((a, b) =>
       a.localeCompare(b, 'sv', { sensitivity: 'base' })
     );
-  }, [customSubcategories, recipes, selectedValues, categoryDefaults]);
+  }, [customSubcategories, recipes, selectedValues, categoryDefaults, holidays]);
 
   const toggleSubcategory = (subcat: string) => {
     const trimmed = subcat.trim();
@@ -145,6 +148,26 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
     setCustomInput('');
   };
 
+  const handleSaveHoliday = () => {
+    const raw = holidayInput.trim();
+    if (!raw) return;
+    const typed = raw.charAt(0).toUpperCase() + raw.slice(1);
+    // Spelled like an existing holiday, that one is used
+    const name = holidays.find((h) => h.toLowerCase() === typed.toLowerCase()) || typed;
+    addCustomHoliday(name);
+    // An own subcategory with the same name becomes the holiday
+    if (customSubcategories.some((s) => s.toLowerCase() === name.toLowerCase())) removeCustomSubcategory(name);
+    if (!selectedValues.some((s) => s.toLowerCase() === name.toLowerCase())) onChange([...selectedValues, name]);
+    setIsAddingHoliday(false);
+    setHolidayInput('');
+  };
+
+  const handleDeleteHoliday = (name: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    removeCustomHoliday(name);
+    if (selectedValues.includes(name)) onChange(selectedValues.filter((s) => s !== name));
+  };
+
   const handleDeleteCustomSubcategory = (subcatToDelete: string, e: React.MouseEvent) => {
     e.stopPropagation();
     removeCustomSubcategory(subcatToDelete);
@@ -159,7 +182,7 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
   const groupHeading = 'text-xs text-stone-500';
   const notSelected = (list: string[]) => list.filter((s) => !selectedValues.includes(s));
   const dietary = notSelected(DIETARY_SUBCATEGORIES);
-  const holidays = notSelected(HOLIDAY_SUBCATEGORIES);
+  const holidayChoices = notSelected(holidays);
   const suggested = notSelected(categoryDefaults);
   const custom = notSelected(allCustomSubcategories);
 
@@ -288,19 +311,91 @@ export const SubcategorySelector: React.FC<SubcategorySelectorProps> = ({
             </div>
           )}
 
-          {holidays.length > 0 && (
-            <div className="space-y-1.5">
-              <div className={groupHeading}>Högtid</div>
-              <div className="flex flex-wrap gap-1.5">
-                {holidays.map((subcat) => (
+          <div className="space-y-1.5">
+            <div className={groupHeading}>Högtid</div>
+            <div className="flex flex-wrap gap-1.5">
+              {holidayChoices.map((subcat) =>
+                HOLIDAY_SUBCATEGORIES.includes(subcat) ? (
                   <button key={subcat} type="button" onClick={() => toggleSubcategory(subcat)} className={chip}>
                     <Plus className="w-3 h-3 text-stone-400" />
                     {subcat}
                   </button>
-                ))}
-              </div>
+                ) : (
+                  <span key={subcat} className="inline-flex items-center rounded-xl bg-white border border-[#EBE7DF] text-xs font-semibold text-stone-700">
+                    <button
+                      type="button"
+                      onClick={() => toggleSubcategory(subcat)}
+                      className="pl-3 pr-1 min-h-[36px] flex items-center gap-1 touch-manipulation"
+                    >
+                      <Plus className="w-3 h-3 text-stone-400" />
+                      {subcat}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDeleteHoliday(subcat, e)}
+                      aria-label={`Radera ${subcat}`}
+                      className="w-8 min-h-[36px] flex items-center justify-center text-stone-400 hover:text-rose-700 touch-manipulation"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </span>
+                )
+              )}
+              {!isAddingHoliday && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddingHoliday(true);
+                    setHolidayInput('');
+                  }}
+                  className="inline-flex items-center gap-1 px-2 min-h-[36px] text-xs font-semibold text-[#284235] touch-manipulation"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Ny högtid
+                </button>
+              )}
             </div>
-          )}
+            {isAddingHoliday && (
+              <div className="flex items-center gap-1.5 animate-fade-in">
+                <input
+                  type="text"
+                  value={holidayInput}
+                  onChange={(e) => setHolidayInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSaveHoliday();
+                    } else if (e.key === 'Escape') {
+                      setIsAddingHoliday(false);
+                      setHolidayInput('');
+                    }
+                  }}
+                  placeholder="T.ex. Valborg eller Lucia"
+                  aria-label="Ny högtid"
+                  className="flex-1 h-10 bg-[#FCFAF5] border border-[#EBE7DF] rounded-xl px-3 text-base sm:text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#284235]"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveHoliday}
+                  disabled={!holidayInput.trim()}
+                  className="h-10 px-3.5 bg-[#284235] text-white font-semibold text-xs rounded-xl disabled:opacity-40 touch-manipulation shrink-0"
+                >
+                  Lägg till
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddingHoliday(false);
+                    setHolidayInput('');
+                  }}
+                  className="w-10 h-10 flex items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 touch-manipulation shrink-0"
+                  aria-label="Avbryt"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
 
           {custom.length > 0 && (
             <div className="space-y-1.5">
