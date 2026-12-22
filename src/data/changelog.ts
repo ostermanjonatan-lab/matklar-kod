@@ -12,6 +12,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.0.253',
+    date: '2026-12-22',
+    text: 'Egna högtider delas nu med hushållet. Vilka högtider du har bockat ur i filtret gäller bara din telefon. Trycker du på Recept längre ner på sidan rullar den upp, och trycker du när du redan är högst upp öppnas sökrutan.',
+  },
+  {
     version: '1.0.252',
     date: '2026-12-21',
     text: 'Du kan lägga till egna högtider, som Valborg, med Ny högtid under Högtid när du redigerar ett recept. De kommer med i filtret under Visa recept för högtider, som de andra. Resten av filtret försvinner inte längre när du bockar ur en högtid.',
