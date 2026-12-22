@@ -34,13 +34,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onAddRecipeClick, onAddSho
   const handleTabClick = (tab: TabType) => {
     if (isMenuOpen) setIsMenuOpen(false);
     if (activeTab === tab) {
+      const mainEl = document.querySelector('main');
+      const atTop = Math.max(window.scrollY, document.body.scrollTop, mainEl?.scrollTop ?? 0) < 5;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (document.documentElement) document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
       if (document.body) document.body.scrollTo({ top: 0, behavior: 'smooth' });
-      const mainEl = document.querySelector('main');
       if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-      // Recept igen: sökfältet får fokus (i klicket, så att tangentbordet öppnas på telefonen)
-      if (tab === 'recipes') {
+      // Recept högst upp på sidan: sökfältet får fokus (i klicket, så att tangentbordet öppnas på telefonen).
+      // Längre ner rullar trycket bara upp.
+      if (tab === 'recipes' && atTop) {
         const search = Array.from(document.querySelectorAll<HTMLInputElement>('input[data-recipe-search]')).find((el) => el.offsetParent !== null);
         search?.focus({ preventScroll: true });
       }
